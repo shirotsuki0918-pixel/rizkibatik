@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>12. Kasir: Nota — StokSync POS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-navbar">
+    <div class="app-logo" style="padding:0"><div class="logo-box">S</div> StokSync Kasir POS</div>
+    <a href="02-pemilik-dashboard.html" class="btn btn-outline btn-sm">Lihat di Dashboard</a>
+  </header>
+
+  <main class="main-area">
+    <div class="card center-box" style="font-family:monospace;">
+      <div style="text-align:center; border-bottom:1px dashed var(--border); padding-bottom:12px; margin-bottom:12px;">
+        <strong>STOKSYNC RETAIL STORE</strong><br/>
+        <span id="recMeta" style="font-size:12px;">Nota #TRX-891 • 30 Nov 2026</span>
+      </div>
+
+      <div id="recItems"></div>
+
+      <div style="border-top:1px dashed var(--border); margin-top:10px; padding-top:10px; font-size:13px;">
+        <div style="display:flex; justify-content:space-between;"><strong>TOTAL</strong><strong id="recTotal">Rp 0</strong></div>
+        <div style="display:flex; justify-content:space-between;"><span>TUNAI</span><span id="recCash">Rp 0</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>KEMBALI</span><span id="recChange">Rp 0</span></div>
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:18px; font-family:'Inter',sans-serif;">
+        <a href="10-kasir-transaksi.html" class="btn btn-primary btn-block">Transaksi Baru</a>
+        <button class="btn btn-outline" onclick="window.print()">Cetak</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    const db = getDB();
+    const rec = db.lastReceipt || {
+      id: 'TRX-891',
+      date: '30 Nov 2026',
+      items: [{ name: 'Kemeja Linen Oversize', qty: 1, price: 185000 }],
+      total: 185000,
+      cash: 200000,
+      change: 15000
+    };
+
+    document.getElementById('recMeta').textContent = `Nota #${rec.id} • ${rec.date}`;
+    document.getElementById('recItems').innerHTML = rec.items.map(i => `
+      <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+        <span>${i.name} x${i.qty}</span>
+        <span>${rp(i.qty * i.price)}</span>
+      </div>
+    `).join('');
+    document.getElementById('recTotal').textContent = rp(rec.total);
+    document.getElementById('recCash').textContent = rp(rec.cash);
+    document.getElementById('recChange').textContent = rp(rec.change);
+  </script>
+</body>
+</html>
