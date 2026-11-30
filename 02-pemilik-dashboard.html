@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2. Pemilik: Dashboard — StokSync</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <div class="app-logo"><div class="logo-box">S</div> StokSync</div>
+        <nav class="nav-list">
+          <a href="02-pemilik-dashboard.html" class="nav-item active">📊 Dashboard</a>
+          <a href="03-pemilik-stok.html" class="nav-item">🔄 Stok & Sinkronisasi</a>
+          <a href="04-admin-pesanan.html" class="nav-item">📦 Pesanan Online</a>
+          <a href="05-pemilik-laporan.html" class="nav-item">📈 Laporan</a>
+          <a href="13-pemilik-produk.html" class="nav-item">🏷️ Kelola Produk</a>
+          <a href="14-pemilik-akun.html" class="nav-item">👥 Kelola Akun</a>
+        </nav>
+      </div>
+      <a href="01-login.html" class="nav-item">🚪 Keluar</a>
+    </aside>
+
+    <main class="main-area">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard Pemilik</div>
+          <div class="page-sub">Ringkasan stok terpadu & performa penjualan hari ini</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <a href="03-pemilik-stok.html" class="btn btn-outline">Sinkronisasi Stok</a>
+          <a href="13-pemilik-produk.html" class="btn btn-primary">+ Tambah Produk</a>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card"><div class="kpi-label">Total Stok Toko</div><div class="kpi-value" id="kpiToko">0</div></div>
+        <div class="card"><div class="kpi-label">Total Stok Online</div><div class="kpi-value" id="kpiOnline">0</div></div>
+        <div class="card"><div class="kpi-label">Pesanan Online</div><div class="kpi-value" id="kpiOrder">0</div></div>
+        <div class="card"><div class="kpi-label">Omzet Tercatat</div><div class="kpi-value" style="font-size:19px;" id="kpiOmzet">Rp 0</div></div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-title"><span>Grafik Penjualan Mingguan</span><span class="badge badge-indigo">7 Hari Terakhir</span></div>
+          <div class="bar-chart">
+            <div class="bar-col"><div class="bar-fill" style="height:45%"></div><span class="bar-label">Sen</span></div>
+            <div class="bar-col"><div class="bar-fill" style="height:62%"></div><span class="bar-label">Sel</span></div>
+            <div class="bar-col"><div class="bar-fill" style="height:55%"></div><span class="bar-label">Rab</span></div>
+            <div class="bar-col"><div class="bar-fill" style="height:80%"></div><span class="bar-label">Kam</span></div>
+            <div class="bar-col"><div class="bar-fill" style="height:72%"></div><span class="bar-label">Jum</span></div>
+            <div class="bar-col"><div class="bar-fill highlight" style="height:95%"></div><span class="bar-label">Sab</span></div>
+            <div class="bar-col"><div class="bar-fill" style="height:88%"></div><span class="bar-label">Min</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Peringatan Stok Menipis</span><span class="badge badge-warn">Perlu Restock</span></div>
+          <div id="lowStockList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Aktivitas Transaksi Terbaru</div>
+        <table>
+          <thead><tr><th>ID Transaksi</th><th>Kanal</th><th>Pelanggan</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody id="recentSalesBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    const db = getDB();
+    document.getElementById('kpiToko').textContent = db.products.reduce((s, p) => s + p.storeStock, 0);
+    document.getElementById('kpiOnline').textContent = db.products.reduce((s, p) => s + p.onlineStock, 0);
+    document.getElementById('kpiOrder').textContent = db.orders.length;
+    document.getElementById('kpiOmzet').textContent = rp(db.salesHistory.reduce((s, t) => s + t.total, 0));
+
+    const low = db.products.filter(p => p.storeStock + p.onlineStock <= 15);
+    document.getElementById('lowStockList').innerHTML = low.map(p => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px; background:#f8fafc; border-radius:8px;">
+        <div>
+          <div style="font-size:13px; font-weight:600;">${p.name}</div>
+          <div class="page-sub" style="font-size:11px;">Toko: ${p.storeStock} | Online: ${p.onlineStock}</div>
+        </div>
+        <span class="badge badge-warn">Menipis</span>
+      </div>
+    `).join('');
+
+    document.getElementById('recentSalesBody').innerHTML = db.salesHistory.slice(0, 5).map(t => `
+      <tr><td><strong>${t.id}</strong></td><td>${t.channel}</td><td>${t.customer}</td><td>${rp(t.total)}</td><td>${badgeHtml(t.status)}</td></tr>
+    `).join('');
+  </script>
+</body>
+</html>
