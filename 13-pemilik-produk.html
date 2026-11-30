@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>13. Pemilik: Kelola Produk — StokSync</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <div class="app-logo"><div class="logo-box">S</div> StokSync</div>
+        <nav class="nav-list">
+          <a href="02-pemilik-dashboard.html" class="nav-item">📊 Dashboard</a>
+          <a href="03-pemilik-stok.html" class="nav-item">🔄 Stok & Sinkronisasi</a>
+          <a href="04-admin-pesanan.html" class="nav-item">📦 Pesanan Online</a>
+          <a href="05-pemilik-laporan.html" class="nav-item">📈 Laporan</a>
+          <a href="13-pemilik-produk.html" class="nav-item active">🏷️ Kelola Produk</a>
+          <a href="14-pemilik-akun.html" class="nav-item">👥 Kelola Akun</a>
+        </nav>
+      </div>
+      <a href="01-login.html" class="nav-item">🚪 Keluar</a>
+    </aside>
+
+    <main class="main-area">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Kelola Produk</div>
+          <div class="page-sub">Tambah atau perbarui master produk toko dan online</div>
+        </div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-title">Master Data Produk</div>
+          <table>
+            <thead><tr><th>SKU</th><th>Nama Produk</th><th>Kategori</th><th>Harga</th><th>Stok Total</th></tr></thead>
+            <tbody id="prodTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Tambah Produk Baru</div>
+          <div class="form-group"><label class="form-label">Nama Produk</label><input id="pName" class="input" placeholder="Mis. Sweater Rajut" /></div>
+          <div class="form-group">
+            <label class="form-label">Kategori</label>
+            <select id="pCat" class="select"><option>Atasan</option><option>Bawahan</option><option>Outer</option><option>Aksesoris</option></select>
+          </div>
+          <div class="form-group"><label class="form-label">Harga Jual (Rp)</label><input id="pPrice" type="number" class="input" value="150000" /></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="form-group"><label class="form-label">Stok Toko</label><input id="pStore" type="number" class="input" value="10" /></div>
+            <div class="form-group"><label class="form-label">Stok Online</label><input id="pOnline" type="number" class="input" value="10" /></div>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="saveProduct()">Simpan Produk</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    const db = getDB();
+
+    function renderProducts() {
+      document.getElementById('prodTableBody').innerHTML = db.products.map(p => `
+        <tr>
+          <td>${p.sku}</td>
+          <td><strong>${p.emoji} ${p.name}</strong></td>
+          <td>${p.category}</td>
+          <td>${rp(p.price)}</td>
+          <td>${p.storeStock + p.onlineStock} pcs</td>
+        </tr>
+      `).join('');
+    }
+
+    function saveProduct() {
+      const name = document.getElementById('pName').value.trim();
+      if (!name) return alert('Isi nama produk terlebih dahulu!');
+
+      db.products.push({
+        id: Date.now(),
+        sku: 'PRD-00' + (db.products.length + 1),
+        name,
+        category: document.getElementById('pCat').value,
+        price: Number(document.getElementById('pPrice').value) || 100000,
+        storeStock: Number(document.getElementById('pStore').value) || 0,
+        onlineStock: Number(document.getElementById('pOnline').value) || 0,
+        emoji: '🛍️'
+      });
+      saveDB(db);
+      document.getElementById('pName').value = '';
+      renderProducts();
+      alert('Produk berhasil ditambahkan dan muncul di Katalog & Kasir!');
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
