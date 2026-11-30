@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10. Kasir: Layar Transaksi — StokSync POS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-navbar">
+    <div class="app-logo" style="padding:0"><div class="logo-box">S</div> StokSync Kasir POS</div>
+    <a href="01-login.html" class="btn btn-outline btn-sm">Keluar Kasir</a>
+  </header>
+
+  <main class="main-area">
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-title">Tambah Barang ke Keranjang Kasir</div>
+        <div style="display:flex; gap:8px; margin-bottom:16px;">
+          <select id="posProdSelect" class="select"></select>
+          <button class="btn btn-primary" onclick="addItem()">+ Tambah</button>
+        </div>
+
+        <table>
+          <thead><tr><th>Produk</th><th>Harga</th><th>Qty</th><th>Subtotal</th><th></th></tr></thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="card-title">Ringkasan Kasir</div>
+          <div class="alert-note">Stok toko fisik otomatis berkurang saat pembayaran selesai.</div>
+          <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:700; margin:16px 0;">
+            <span>Total Belanja</span>
+            <span id="cartTotal" style="color:var(--primary);">Rp 0</span>
+          </div>
+        </div>
+        <button id="nextPayBtn" class="btn btn-primary btn-block" onclick="window.location.href='11-kasir-pembayaran.html'">Lanjut ke Pembayaran →</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    const db = getDB();
+
+    function renderPos() {
+      document.getElementById('posProdSelect').innerHTML = db.products.map(p =>
+        `<option value="${p.id}">${p.sku} - ${p.name} (${rp(p.price)} | Stok Toko: ${p.storeStock})</option>`
+      ).join('');
+
+      const total = db.posCart.reduce((s, i) => s + i.qty * i.price, 0);
+      document.getElementById('cartTotal').textContent = rp(total);
+      document.getElementById('nextPayBtn').disabled = db.posCart.length === 0;
+
+      document.getElementById('cartBody').innerHTML = db.posCart.map((item, idx) => `
+        <tr>
+          <td><strong>${item.name}</strong></td>
+          <td>${rp(item.price)}</td>
+          <td>${item.qty}</td>
+          <td>${rp(item.qty * item.price)}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="removeItem(${idx})">Hapus</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function addItem() {
+      const id = Number(document.getElementById('posProdSelect').value);
+      const p = db.products.find(x => x.id === id);
+      if (!p || p.storeStock <= 0) return alert('Stok toko fisik habis!');
+
+      const existing = db.posCart.find(c => c.productId === id);
+      if (existing) existing.qty += 1;
+      else db.posCart.push({ productId: p.id, name: p.name, qty: 1, price: p.price });
+
+      saveDB(db);
+      renderPos();
+    }
+
+    function removeItem(idx) {
+      db.posCart.splice(idx, 1);
+      saveDB(db);
+      renderPos();
+    }
+
+    renderPos();
+  </script>
+</body>
+</html>
