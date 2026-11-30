@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7. Pelanggan: Detail Produk — StokSync Store</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-navbar">
+    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding:0"><div class="logo-box">S</div> StokSync Store</a>
+    <div class="top-nav-links">
+      <a href="06-pelanggan-katalog.html" class="btn btn-sm btn-outline">Katalog</a>
+      <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-outline">Checkout</a>
+      <a href="09-pelanggan-status.html" class="btn btn-sm btn-outline">Lacak Pesanan</a>
+      <a href="01-login.html" class="btn btn-sm btn-outline">Login Staf</a>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div><a href="06-pelanggan-katalog.html" class="btn btn-outline btn-sm">← Kembali ke Katalog</a></div>
+
+    <div class="card" style="display:grid; grid-template-columns:1fr 1.2fr; gap:28px; align-items:center;">
+      <div id="prodEmoji" style="background:#e2e8f0; border-radius:14px; height:300px; display:grid; place-items:center; font-size:90px;">👔</div>
+      <div>
+        <span id="prodMeta" class="badge badge-indigo">Kategori</span>
+        <h2 id="prodTitle" style="font-size:24px; margin:8px 0;">Nama Produk</h2>
+        <div id="prodPrice" style="font-size:22px; font-weight:700; color:var(--primary); margin-bottom:14px;">Rp 0</div>
+
+        <div class="form-group">
+          <label class="form-label">Pilih Ukuran</label>
+          <div id="sizeBtns" style="display:flex; gap:8px;"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Pilih Warna</label>
+          <div id="colorBtns" style="display:flex; gap:8px;"></div>
+        </div>
+
+        <div class="alert-note">Tersedia <strong id="prodStock">0 pcs</strong> untuk pengiriman online (COD & Transfer).</div>
+
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button class="btn btn-primary" onclick="proceedCheckout()">Pesan Sekarang</button>
+          <a href="06-pelanggan-katalog.html" class="btn btn-outline">Lihat Produk Lain</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    const db = getDB();
+    const params = new URLSearchParams(window.location.search);
+    const id = Number(params.get('id')) || db.selectedProductId || 1;
+    const p = db.products.find(x => x.id === id) || db.products[0];
+
+    let selectedSize = 'M';
+    let selectedColor = 'Hitam';
+
+    document.getElementById('prodEmoji').textContent = p.emoji;
+    document.getElementById('prodMeta').textContent = `${p.category} • ${p.sku}`;
+    document.getElementById('prodTitle').textContent = p.name;
+    document.getElementById('prodPrice').textContent = rp(p.price);
+    document.getElementById('prodStock').textContent = p.onlineStock + ' pcs';
+
+    function renderVariants() {
+      document.getElementById('sizeBtns').innerHTML = ['S', 'M', 'L', 'XL'].map(sz => `
+        <button class="btn btn-sm ${selectedSize === sz ? 'btn-primary' : 'btn-outline'}" onclick="selectedSize='${sz}'; renderVariants();">${sz}</button>
+      `).join('');
+      document.getElementById('colorBtns').innerHTML = ['Hitam', 'Navy', 'Olive'].map(col => `
+        <button class="btn btn-sm ${selectedColor === col ? 'btn-primary' : 'btn-outline'}" onclick="selectedColor='${col}'; renderVariants();">${col}</button>
+      `).join('');
+    }
+
+    function proceedCheckout() {
+      db.selectedProductId = p.id;
+      db.selectedVariant = `${selectedSize}/${selectedColor}`;
+      saveDB(db);
+      window.location.href = '08-pelanggan-checkout.html';
+    }
+
+    renderVariants();
+  </script>
+</body>
+</html>
