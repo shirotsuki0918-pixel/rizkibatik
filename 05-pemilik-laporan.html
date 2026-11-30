@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. Pemilik: Laporan — StokSync</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <div class="app-logo"><div class="logo-box">S</div> StokSync</div>
+        <nav class="nav-list">
+          <a href="02-pemilik-dashboard.html" class="nav-item">📊 Dashboard</a>
+          <a href="03-pemilik-stok.html" class="nav-item">🔄 Stok & Sinkronisasi</a>
+          <a href="04-admin-pesanan.html" class="nav-item">📦 Pesanan Online</a>
+          <a href="05-pemilik-laporan.html" class="nav-item active">📈 Laporan</a>
+          <a href="13-pemilik-produk.html" class="nav-item">🏷️ Kelola Produk</a>
+          <a href="14-pemilik-akun.html" class="nav-item">👥 Kelola Akun</a>
+        </nav>
+      </div>
+      <a href="01-login.html" class="nav-item">🚪 Keluar</a>
+    </aside>
+
+    <main class="main-area">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Laporan Penjualan Terpadu</div>
+          <div class="page-sub">Gabungan omzet kasir toko fisik dan pengiriman online</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <select id="channelFilter" class="select" style="width:170px;" onchange="renderReport()">
+            <option value="ALL">Semua Kanal</option>
+            <option value="Kasir Toko">Kasir Toko</option>
+            <option value="Online">Online (COD & Transfer)</option>
+          </select>
+          <button class="btn btn-primary" onclick="alert('Laporan berhasil diekspor ke CSV!')">⬇ Export CSV</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card"><div class="kpi-label">Total Transaksi</div><div class="kpi-value" id="repCount">0</div></div>
+        <div class="card"><div class="kpi-label">Pendapatan Kotor</div><div class="kpi-value" id="repTotal">Rp 0</div></div>
+        <div class="card"><div class="kpi-label">Rata-rata Transaksi</div><div class="kpi-value" id="repAvg">Rp 0</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Rincian Transaksi</div>
+        <table>
+          <thead><tr><th>Tanggal</th><th>ID Transaksi</th><th>Kanal Penjualan</th><th>Pelanggan</th><th>Nominal</th><th>Status</th></tr></thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    const db = getDB();
+
+    function renderReport() {
+      const filter = document.getElementById('channelFilter').value;
+      const list = db.salesHistory.filter(t => filter === 'ALL' || t.channel.includes(filter));
+      const total = list.reduce((s, t) => s + t.total, 0);
+
+      document.getElementById('repCount').textContent = list.length;
+      document.getElementById('repTotal').textContent = rp(total);
+      document.getElementById('repAvg').textContent = rp(list.length ? Math.round(total / list.length) : 0);
+
+      document.getElementById('reportTableBody').innerHTML = list.map(t => `
+        <tr>
+          <td>${t.date}</td>
+          <td><strong>${t.id}</strong></td>
+          <td>${t.channel}</td>
+          <td>${t.customer}</td>
+          <td><strong>${rp(t.total)}</strong></td>
+          <td>${badgeHtml(t.status)}</td>
+        </tr>
+      `).join('');
+    }
+
+    renderReport();
+  </script>
+</body>
+</html>
