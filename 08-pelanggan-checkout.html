@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>8. Pelanggan: Pesan dan Bayar — StokSync Store</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-navbar">
+    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding:0"><div class="logo-box">S</div> StokSync Store</a>
+    <div class="top-nav-links">
+      <a href="06-pelanggan-katalog.html" class="btn btn-sm btn-outline">Katalog</a>
+      <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-primary">Checkout</a>
+      <a href="09-pelanggan-status.html" class="btn btn-sm btn-outline">Lacak Pesanan</a>
+      <a href="01-login.html" class="btn btn-sm btn-outline">Login Staf</a>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="page-title">Pesan dan Bayar</div>
+    <div class="grid-2-1">
+      <div class="card">
+        <div class="card-title">Ringkasan Pesanan & Alamat Pengiriman</div>
+        <table>
+          <thead><tr><th>Produk</th><th>Varian</th><th>Qty</th><th>Subtotal</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong id="chkName">-</strong></td>
+              <td id="chkVar">M/Hitam</td>
+              <td>1</td>
+              <td><strong id="chkSub">Rp 0</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="margin-top:16px;">
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap Penerima</label>
+            <input id="custName" class="input" value="Andi Wijaya" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nomor WhatsApp</label>
+            <input id="custPhone" class="input" value="0812-9988-7766" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alamat Lengkap</label>
+            <textarea id="custAddress" class="textarea" rows="2">Jl. Sudirman No. 45, Tasikmalaya</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Metode Pembayaran</div>
+        <div class="form-group">
+          <select id="payMethod" class="select">
+            <option value="COD">COD (Bayar di Tempat saat Kurir Tiba)</option>
+            <option value="Transfer Bank">Transfer Bank / QRIS</option>
+          </select>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin:14px 0; font-size:15px;">
+          <span>Total Bayar:</span>
+          <strong id="chkTotal">Rp 0</strong>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="submitOrder()">Konfirmasi Pesanan</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    const db = getDB();
+    const p = db.products.find(x => x.id === (db.selectedProductId || 1)) || db.products[0];
+    const variant = db.selectedVariant || 'M/Hitam';
+
+    document.getElementById('chkName').textContent = p.name;
+    document.getElementById('chkVar').textContent = variant;
+    document.getElementById('chkSub').textContent = rp(p.price);
+    document.getElementById('chkTotal').textContent = rp(p.price);
+
+    function submitOrder() {
+      if (p.onlineStock <= 0) return alert('Maaf, stok online habis!');
+      p.onlineStock -= 1;
+
+      const newId = 'ORD-' + (1025 + db.orders.length);
+      db.orders.unshift({
+        id: newId,
+        customer: document.getElementById('custName').value || 'Pelanggan Baru',
+        phone: document.getElementById('custPhone').value,
+        address: document.getElementById('custAddress').value,
+        method: document.getElementById('payMethod').value,
+        status: 'Menunggu Konfirmasi',
+        courier: 'J&T Express',
+        resi: '-',
+        date: '30 Nov 2026',
+        items: [{ name: `${p.name} (${variant})`, qty: 1, price: p.price }]
+      });
+      db.trackedOrderCode = newId;
+      saveDB(db);
+      window.location.href = '09-pelanggan-status.html?id=' + newId;
+    }
+  </script>
+</body>
+</html>
