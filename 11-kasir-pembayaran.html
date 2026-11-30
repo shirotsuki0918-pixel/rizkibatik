@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>11. Kasir: Pembayaran — StokSync POS</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-navbar">
+    <div class="app-logo" style="padding:0"><div class="logo-box">S</div> StokSync Kasir POS</div>
+    <a href="10-kasir-transaksi.html" class="btn btn-outline btn-sm">← Kembali ke Keranjang</a>
+  </header>
+
+  <main class="main-area">
+    <div class="card center-box">
+      <div class="card-title">Pembayaran Kasir</div>
+      <div style="background:#f8fafc; padding:14px; border-radius:10px; margin-bottom:14px;">
+        <div class="kpi-label">Total Tagihan</div>
+        <div class="kpi-value" id="billTotal">Rp 0</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Uang Tunai Diterima (Rp)</label>
+        <input id="cashInput" type="number" class="input" value="400000" oninput="calcChange()" />
+      </div>
+
+      <div style="display:flex; justify-content:space-between; padding:12px; background:var(--success-bg); color:var(--success-text); border-radius:8px; font-weight:700; margin-bottom:16px;">
+        <span>Kembalian</span>
+        <span id="changeText">Rp 0</span>
+      </div>
+
+      <button class="btn btn-primary btn-block" onclick="finishPayment()">Selesaikan & Cetak Nota</button>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    const db = getDB();
+    const total = db.posCart.reduce((s, i) => s + i.qty * i.price, 0);
+    document.getElementById('billTotal').textContent = rp(total);
+
+    function calcChange() {
+      const cash = Number(document.getElementById('cashInput').value) || 0;
+      document.getElementById('changeText').textContent = rp(Math.max(0, cash - total));
+    }
+
+    function finishPayment() {
+      const cash = Number(document.getElementById('cashInput').value) || 0;
+      if (cash < total) return alert('Uang tunai kurang dari total tagihan!');
+
+      db.posCart.forEach(item => {
+        const p = db.products.find(x => x.id === item.productId);
+        if (p) p.storeStock = Math.max(0, p.storeStock - item.qty);
+      });
+
+      const trxId = 'TRX-' + Math.floor(900 + Math.random() * 99);
+      db.lastReceipt = {
+        id: trxId,
+        date: '30 Nov 2026',
+        items: [...db.posCart],
+        total,
+        cash,
+        change: cash - total
+      };
+      db.salesHistory.unshift({
+        id: trxId,
+        channel: 'Kasir Toko',
+        customer: 'Walk-in Customer',
+        total,
+        status: 'Lunas',
+        date: '30 Nov 2026'
+      });
+      db.posCart = [];
+      saveDB(db);
+      window.location.href = '12-kasir-nota.html';
+    }
+
+    calcChange();
+  </script>
+</body>
+</html>
