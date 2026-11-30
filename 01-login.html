@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1. Login — StokSync</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="login-split">
+    <div class="login-hero">
+      <div class="app-logo" style="padding:0"><div class="logo-box">S</div> StokSync</div>
+      <h1>Stok toko dan online,<br/>satu tampilan.</h1>
+      <p style="color:#4338ca; font-size:14px;">Pantau pergerakan stok fisik kasir dan pesanan pengiriman online secara real-time tanpa selisih.</p>
+      <div class="hero-mockup">
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; color:#1e1b4b;">
+          <span>Sinkronisasi Otomatis</span>
+          <span>Aktif • Real-time</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div style="background:#fff; padding:12px; border-radius:8px;">
+            <div class="kpi-label">Stok Fisik Toko</div>
+            <div id="heroStoreStock" style="font-size:18px; font-weight:700;">0 pcs</div>
+          </div>
+          <div style="background:#fff; padding:12px; border-radius:8px;">
+            <div class="kpi-label">Stok Etalase Online</div>
+            <div id="heroOnlineStock" style="font-size:18px; font-weight:700;">0 pcs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-form-side">
+      <h2 style="font-size:22px; margin-bottom:4px;">Masuk ke Sistem</h2>
+      <p class="page-sub" style="margin-bottom:20px;">Pilih peran untuk langsung menuju halaman terkait</p>
+
+      <div class="form-group">
+        <label class="form-label">Peran Akun</label>
+        <select id="roleSelect" class="select">
+          <option value="02-pemilik-dashboard.html">Pemilik Toko (Dashboard & Laporan)</option>
+          <option value="04-admin-pesanan.html">Admin Online (Pesanan COD & Kirim)</option>
+          <option value="10-kasir-transaksi.html">Kasir Toko (Layar Transaksi POS)</option>
+          <option value="06-pelanggan-katalog.html">Pelanggan (Katalog & Order Online)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email / Username</label>
+        <input type="text" class="input" value="admin@stoksync.id" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kata Sandi</label>
+        <input type="password" class="input" value="••••••••" />
+      </div>
+      <button class="btn btn-primary btn-block" onclick="window.location.href=document.getElementById('roleSelect').value">Masuk</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    const db = getDB();
+    document.getElementById('heroStoreStock').textContent = db.products.reduce((a, b) => a + b.storeStock, 0) + ' pcs';
+    document.getElementById('heroOnlineStock').textContent = db.products.reduce((a, b) => a + b.onlineStock, 0) + ' pcs';
+  </script>
+</body>
+</html>
