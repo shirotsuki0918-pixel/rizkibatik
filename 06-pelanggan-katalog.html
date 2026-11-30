@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6. Pelanggan: Katalog — StokSync Store</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-navbar">
+    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding:0"><div class="logo-box">S</div> StokSync Store</a>
+    <div class="top-nav-links">
+      <a href="06-pelanggan-katalog.html" class="btn btn-sm btn-primary">Katalog</a>
+      <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-outline">Checkout</a>
+      <a href="09-pelanggan-status.html" class="btn btn-sm btn-outline">Lacak Pesanan</a>
+      <a href="01-login.html" class="btn btn-sm btn-outline">Login Staf</a>
+    </div>
+  </header>
+
+  <main class="main-area">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Katalog Produk Online</div>
+        <div class="page-sub">Stok real-time langsung tersinkronisasi dengan gudang toko</div>
+      </div>
+      <input id="searchInput" class="input" style="max-width:260px;" placeholder="Cari produk..." oninput="renderCatalog()" />
+    </div>
+
+    <div id="catFilters" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+    <div id="catalogGrid" class="catalog-grid"></div>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    const db = getDB();
+    let activeCat = 'Semua';
+    const categories = ['Semua', 'Atasan', 'Bawahan', 'Outer', 'Aksesoris'];
+
+    function renderCatalog() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+
+      document.getElementById('catFilters').innerHTML = categories.map(c => `
+        <button class="btn btn-sm ${activeCat === c ? 'btn-primary' : 'btn-outline'}" onclick="activeCat='${c}'; renderCatalog();">${c}</button>
+      `).join('');
+
+      const filtered = db.products.filter(p => (activeCat === 'Semua' || p.category === activeCat) && p.name.toLowerCase().includes(q));
+
+      document.getElementById('catalogGrid').innerHTML = filtered.map(p => `
+        <a href="07-pelanggan-detail.html?id=${p.id}" class="prod-card" onclick="selectProd(${p.id})">
+          <div class="prod-thumb">${p.emoji}</div>
+          <div class="prod-body">
+            <div class="page-sub" style="font-size:11px;">${p.category}</div>
+            <div style="font-weight:600; font-size:14px; margin:2px 0;">${p.name}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+              <strong style="color:var(--primary);">${rp(p.price)}</strong>
+              <span class="badge ${p.onlineStock > 0 ? 'badge-success' : 'badge-danger'}">Stok: ${p.onlineStock}</span>
+            </div>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function selectProd(id) {
+      db.selectedProductId = id;
+      saveDB(db);
+    }
+
+    renderCatalog();
+  </script>
+</body>
+</html>
