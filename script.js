@@ -22,9 +22,9 @@ const DEFAULT_DATA = {
     { id: 'TRX-890', channel: 'Kasir Toko', customer: 'Walk-in Customer', total: 220000, status: 'Lunas', date: '29 Nov 2026' }
   ],
   users: [
-    { id: 1, name: 'Budi Santoso', email: 'pemilik@stoksync.id', role: 'Pemilik', status: 'Aktif' },
-    { id: 2, name: 'Rina Marlina', email: 'admin@stoksync.id', role: 'Admin Online', status: 'Aktif' },
-    { id: 3, name: 'Deni Kurniawan', email: 'kasir@stoksync.id', role: 'Kasir', status: 'Aktif' }
+    { id: 1, name: 'Pemilik Toko', email: 'owner', role: 'Pemilik', status: 'Aktif' },
+    { id: 2, name: 'Admin Online', email: 'admin', role: 'Admin Online', status: 'Aktif' },
+    { id: 3, name: 'Kasir Toko', email: 'kasir', role: 'Kasir', status: 'Aktif' }
   ],
   selectedProductId: 1,
   selectedOrderId: 'ORD-1024',
