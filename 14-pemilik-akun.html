@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>14. Pemilik: Kelola Akun — StokSync</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <div class="app-logo"><div class="logo-box">S</div> StokSync</div>
+        <nav class="nav-list">
+          <a href="02-pemilik-dashboard.html" class="nav-item">📊 Dashboard</a>
+          <a href="03-pemilik-stok.html" class="nav-item">🔄 Stok & Sinkronisasi</a>
+          <a href="04-admin-pesanan.html" class="nav-item">📦 Pesanan Online</a>
+          <a href="05-pemilik-laporan.html" class="nav-item">📈 Laporan</a>
+          <a href="13-pemilik-produk.html" class="nav-item">🏷️ Kelola Produk</a>
+          <a href="14-pemilik-akun.html" class="nav-item active">👥 Kelola Akun</a>
+        </nav>
+      </div>
+      <a href="01-login.html" class="nav-item">🚪 Keluar</a>
+    </aside>
+
+    <main class="main-area">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Kelola Akun Pengguna</div>
+          <div class="page-sub">Atur hak akses Pemilik, Admin Online, dan Kasir</div>
+        </div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-title">Daftar Akun Staf</div>
+          <table>
+            <thead><tr><th>Nama</th><th>Email</th><th>Peran</th><th>Status</th></tr></thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Tambah Akun Baru</div>
+          <div class="form-group"><label class="form-label">Nama Staf</label><input id="uName" class="input" placeholder="Nama lengkap" /></div>
+          <div class="form-group"><label class="form-label">Email Login</label><input id="uEmail" class="input" placeholder="staf@stoksync.id" /></div>
+          <div class="form-group">
+            <label class="form-label">Peran</label>
+            <select id="uRole" class="select"><option>Admin Online</option><option>Kasir</option><option>Pemilik</option></select>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="saveUser()">Buat Akun</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    const db = getDB();
+
+    function renderUsers() {
+      document.getElementById('userTableBody').innerHTML = db.users.map(u => `
+        <tr>
+          <td><strong>${u.name}</strong></td>
+          <td>${u.email}</td>
+          <td><span class="badge badge-indigo">${u.role}</span></td>
+          <td>${badgeHtml(u.status)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function saveUser() {
+      const name = document.getElementById('uName').value.trim();
+      const email = document.getElementById('uEmail').value.trim();
+      if (!name || !email) return alert('Lengkapi nama dan email!');
+
+      db.users.push({
+        id: Date.now(),
+        name,
+        email,
+        role: document.getElementById('uRole').value,
+        status: 'Aktif'
+      });
+      saveDB(db);
+      document.getElementById('uName').value = '';
+      document.getElementById('uEmail').value = '';
+      renderUsers();
+      alert('Akun staf berhasil dibuat!');
+    }
+
+    renderUsers();
+  </script>
+</body>
+</html>
