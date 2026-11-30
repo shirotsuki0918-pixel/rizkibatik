@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3. Pemilik: Stok dan Sinkronisasi — StokSync</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <div class="app-logo"><div class="logo-box">S</div> StokSync</div>
+        <nav class="nav-list">
+          <a href="02-pemilik-dashboard.html" class="nav-item">📊 Dashboard</a>
+          <a href="03-pemilik-stok.html" class="nav-item active">🔄 Stok & Sinkronisasi</a>
+          <a href="04-admin-pesanan.html" class="nav-item">📦 Pesanan Online</a>
+          <a href="05-pemilik-laporan.html" class="nav-item">📈 Laporan</a>
+          <a href="13-pemilik-produk.html" class="nav-item">🏷️ Kelola Produk</a>
+          <a href="14-pemilik-akun.html" class="nav-item">👥 Kelola Akun</a>
+        </nav>
+      </div>
+      <a href="01-login.html" class="nav-item">🚪 Keluar</a>
+    </aside>
+
+    <main class="main-area">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Stok dan Sinkronisasi</div>
+          <div class="page-sub">Kelola alokasi stok fisik toko dan etalase online</div>
+        </div>
+        <button class="btn btn-primary" onclick="alert('Semua stok toko & online berhasil disinkronkan!')">🔄 Sinkronkan Sekarang</button>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="card">
+          <div class="card-title">Daftar Inventori Terpadu (Klik baris untuk pilih produk)</div>
+          <table>
+            <thead><tr><th>Produk</th><th>Stok Toko</th><th>Stok Online</th><th>Total</th><th>Status</th></tr></thead>
+            <tbody id="stockTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Penyesuaian / Transfer Stok</div>
+          <div class="form-group">
+            <label class="form-label">Produk Terpilih</label>
+            <input id="selectedProdName" class="input" readonly />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Aksi Penyesuaian</label>
+            <select id="syncAction" class="select">
+              <option value="transfer_to_online">Transfer Toko → Online</option>
+              <option value="transfer_to_store">Transfer Online → Toko</option>
+              <option value="add_store">Tambah Stok Masuk (Toko)</option>
+              <option value="add_online">Tambah Stok Masuk (Online)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jumlah (pcs)</label>
+            <input id="syncQty" type="number" class="input" value="5" min="1" />
+          </div>
+          <div class="alert-note">Perubahan langsung tersimpan dan memperbarui stok di halaman Kasir & Katalog Pelanggan.</div>
+          <button class="btn btn-primary btn-block" onclick="saveStockChange()">Simpan Perubahan Stok</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    let db = getDB();
+    let selectedId = db.products[0].id;
+
+    function renderStock() {
+      const selected = db.products.find(p => p.id === selectedId) || db.products[0];
+      document.getElementById('selectedProdName').value = selected.name;
+
+      document.getElementById('stockTableBody').innerHTML = db.products.map(p => {
+        const tot = p.storeStock + p.onlineStock;
+        return `
+          <tr class="${p.id === selected.id ? 'selected' : ''}" style="cursor:pointer;" onclick="selectedId=${p.id}; renderStock();">
+            <td><strong>${p.name}</strong><br/><span class="page-sub" style="font-size:11px;">${p.sku}</span></td>
+            <td>${p.storeStock}</td>
+            <td>${p.onlineStock}</td>
+            <td><strong>${tot}</strong></td>
+            <td>${badgeHtml(tot <= 15 ? 'Menipis' : 'Aman')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function saveStockChange() {
+      const p = db.products.find(x => x.id === selectedId);
+      const act = document.getElementById('syncAction').value;
+      const qty = Math.max(1, Number(document.getElementById('syncQty').value));
+
+      if (act === 'transfer_to_online' && p.storeStock >= qty) { p.storeStock -= qty; p.onlineStock += qty; }
+      else if (act === 'transfer_to_store' && p.onlineStock >= qty) { p.onlineStock -= qty; p.storeStock += qty; }
+      else if (act === 'add_store') { p.storeStock += qty; }
+      else if (act === 'add_online') { p.onlineStock += qty; }
+      else { return alert('Stok sumber tidak mencukupi!'); }
+
+      saveDB(db);
+      renderStock();
+      alert('Stok ' + p.name + ' berhasil diperbarui!');
+    }
+
+    renderStock();
+  </script>
+</body>
+</html>
