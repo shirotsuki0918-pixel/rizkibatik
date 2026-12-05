@@ -48,7 +48,7 @@ const DEFAULT_DATA = {
       price: 145000,
       storeStock: 9,
       onlineStock: 3,
-      image: 'img/produk-5.jpeg'
+      image: 'img/produk-5.jpg'
     },
     {
       id: 6,
@@ -58,7 +58,7 @@ const DEFAULT_DATA = {
       price: 75000,
       storeStock: 19,
       onlineStock: 14,
-      image: 'img/produk-6.jpeg'
+      image: 'img/produk-6.jpg'
     }
   ],
 
