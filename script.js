@@ -8,7 +8,7 @@ const DEFAULT_DATA = {
       price: 185000,
       storeStock: 24,
       onlineStock: 18,
-      image: 'img/batik-1.jpg'
+      image: 'img/produk-1.jpg'
     },
     {
       id: 2,
@@ -18,7 +18,7 @@ const DEFAULT_DATA = {
       price: 220000,
       storeStock: 15,
       onlineStock: 12,
-      image: 'img/batik-2.jpg'
+      image: 'img/produk-2.jpg'
     },
     {
       id: 3,
@@ -28,7 +28,7 @@ const DEFAULT_DATA = {
       price: 310000,
       storeStock: 6,
       onlineStock: 4,
-      image: 'img/batik-3.jpg'
+      image: 'img/produk-3.jpg'
     },
     {
       id: 4,
@@ -38,7 +38,7 @@ const DEFAULT_DATA = {
       price: 95000,
       storeStock: 40,
       onlineStock: 35,
-      image: 'img/batik-4.jpg'
+      image: 'img/produk-4.jpg'
     },
     {
       id: 5,
@@ -48,7 +48,7 @@ const DEFAULT_DATA = {
       price: 145000,
       storeStock: 9,
       onlineStock: 3,
-      image: 'img/batik-5.jpg'
+      image: 'img/produk-5.jpg'
     },
     {
       id: 6,
@@ -58,9 +58,10 @@ const DEFAULT_DATA = {
       price: 75000,
       storeStock: 19,
       onlineStock: 14,
-      image: 'img/batik-6.jpg'
+      image: 'img/produk-6.jpg'
     }
   ],
+
   orders: [
     {
       id: 'ORD-1024',
@@ -71,7 +72,7 @@ const DEFAULT_DATA = {
       status: 'Menunggu Konfirmasi',
       courier: 'J&T Express',
       resi: '-',
-      date: '30 Nov 2026',
+      date: '05 Des 2026',
       items: [
         { name: 'Kemeja Batik Parang Klasik', qty: 1, price: 185000 }
       ]
@@ -81,11 +82,11 @@ const DEFAULT_DATA = {
       customer: 'Rizky Pratama',
       phone: '0857-9988-1122',
       address: 'Komp. Griya Asri Blok B2, Jakarta',
-      method: 'Transfer Bank',
+      method: 'QRIS',
       status: 'Dikemas',
       courier: 'SiCepat',
       resi: 'SC-8829104',
-      date: '30 Nov 2026',
+      date: '05 Des 2026',
       items: [
         { name: 'Outer Tenun Batik Modern', qty: 1, price: 310000 }
       ]
@@ -99,26 +100,32 @@ const DEFAULT_DATA = {
       status: 'Dikirim',
       courier: 'JNE Reguler',
       resi: 'JNE-9910293',
-      date: '29 Nov 2026',
+      date: '04 Des 2026',
       items: [
         { name: 'Celana Chino Slim Fit', qty: 2, price: 220000 }
       ]
     }
   ],
+
+  customerCart: [],
+
   posCart: [
     { productId: 1, name: 'Kemeja Batik Parang Klasik', qty: 1, price: 185000 },
     { productId: 4, name: 'Kaos Polos Heavyweight', qty: 2, price: 95000 }
   ],
+
   salesHistory: [
-    { id: 'TRX-891', channel: 'Kasir Toko', customer: 'Walk-in Customer', total: 375000, status: 'Lunas', date: '30 Nov 2026' },
-    { id: 'ORD-1022', channel: 'Online (COD)', customer: 'Siti Aminah', total: 440000, status: 'Dikirim', date: '29 Nov 2026' },
-    { id: 'TRX-890', channel: 'Kasir Toko', customer: 'Walk-in Customer', total: 220000, status: 'Lunas', date: '29 Nov 2026' }
+    { id: 'TRX-891', channel: 'Kasir Toko', customer: 'Walk-in Customer', total: 375000, status: 'Lunas', date: '05 Des 2026' },
+    { id: 'ORD-1022', channel: 'Online (COD)', customer: 'Siti Aminah', total: 440000, status: 'Dikirim', date: '04 Des 2026' },
+    { id: 'TRX-890', channel: 'Kasir Toko', customer: 'Walk-in Customer', total: 220000, status: 'Lunas', date: '04 Des 2026' }
   ],
+
   users: [
-    { id: 1, name: 'Pemilik Toko', email: 'owner', role: 'Pemilik', status: 'Aktif' },
+    { id: 1, name: 'Pemilik Rizki Batik', email: 'owner', role: 'Pemilik', status: 'Aktif' },
     { id: 2, name: 'Admin Online', email: 'admin', role: 'Admin Online', status: 'Aktif' },
     { id: 3, name: 'Kasir Toko', email: 'kasir', role: 'Kasir', status: 'Aktif' }
   ],
+
   selectedProductId: 1,
   selectedOrderId: 'ORD-1024',
   lastReceipt: null
@@ -130,16 +137,16 @@ function getDB() {
     localStorage.setItem('stoksync_db', JSON.stringify(DEFAULT_DATA));
     return JSON.parse(JSON.stringify(DEFAULT_DATA));
   }
-  return JSON.parse(raw);
+  const parsed = JSON.parse(raw);
+  if (!parsed.customerCart) parsed.customerCart = [];
+  return parsed;
 }
 
 function saveDB(db) {
   localStorage.setItem('stoksync_db', JSON.stringify(db));
 }
 
-function rp(n) {
-  return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-}
+const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
 function badgeHtml(status) {
   if (['Lunas', 'Selesai', 'Aman', 'Aktif'].includes(status)) {
@@ -148,11 +155,14 @@ function badgeHtml(status) {
   if (['Dikemas', 'Dikirim', 'Menipis'].includes(status)) {
     return `<span class="badge badge-warn">${status}</span>`;
   }
+  if (['Belum Bayar'].includes(status)) {
+    return `<span class="badge badge-danger">${status}</span>`;
+  }
   return `<span class="badge badge-indigo">${status}</span>`;
 }
 
 // ==========================================
-// POP-UP KONFIRMASI LOGOUT (UNTUK SEMUA HALAMAN)
+// POP-UP KONFIRMASI LOGOUT (UNTUK SEMUA PERAN)
 // ==========================================
 function openLogoutModal() {
   let modal = document.getElementById('logoutConfirmModal');
@@ -163,14 +173,14 @@ function openLogoutModal() {
     modal.innerHTML = `
       <div class="logout-modal-box">
         <h3>Konfirmasi Keluar</h3>
-        <p>Apakah Anda yakin ingin keluar dari akun ini dan kembali ke halaman login?</p>
+        <p>Apakah Anda yakin ingin keluar dari sesi akun Rizki Batik dan kembali ke halaman login?</p>
         <div class="logout-modal-actions">
           <button class="btn btn-outline" onclick="closeLogoutModal()">Batal</button>
           <button class="btn btn-primary" onclick="confirmLogout()">Ya, Logout</button>
         </div>
       </div>
     `;
-    modal.addEventListener('click', function (e) {
+    modal.addEventListener('click', (e) => {
       if (e.target === modal) closeLogoutModal();
     });
     document.body.appendChild(modal);
@@ -180,9 +190,7 @@ function openLogoutModal() {
 
 function closeLogoutModal() {
   const modal = document.getElementById('logoutConfirmModal');
-  if (modal) {
-    modal.classList.remove('show');
-  }
+  if (modal) modal.classList.remove('show');
 }
 
 function confirmLogout() {
