@@ -8,15 +8,21 @@
 </head>
 <body>
   <header class="top-navbar">
-    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding:0">
+    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding: 0;">
       <div class="logo-box">S</div>
-      <span>StokSync Store</span>
+      StokSync Store
     </a>
     <div class="top-nav-links">
       <a href="06-pelanggan-katalog.html" class="btn btn-sm btn-primary">Katalog</a>
-      <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-outline">Checkout</a>
-      <a href="09-pelanggan-status.html" class="btn btn-sm btn-outline">Lacak Pesanan</a>
-      <button class="btn btn-sm btn-outline" style="color:var(--danger-text); border-color:#fecaca;" onclick="openLogoutModal()">
+      <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-outline">
+        Keranjang (<span id="navCartCount">0</span>)
+      </a>
+      <a href="09-pelanggan-status.html" class="btn btn-sm btn-outline">Profil</a>
+      <button
+        class="btn btn-sm btn-outline"
+        style="color: var(--danger-text); border-color: #fecaca;"
+        onclick="openLogoutModal()"
+      >
         Logout
       </button>
     </div>
@@ -25,13 +31,19 @@
   <main class="main-area">
     <div class="page-header">
       <div>
-        <div class="page-title">Katalog Produk Online</div>
+        <div class="page-title">Katalog Produk Batik</div>
         <div class="page-sub">Stok real-time langsung tersinkronisasi dengan gudang toko</div>
       </div>
-      <input id="searchInput" class="input" style="max-width:260px;" placeholder="Cari produk..." oninput="renderCatalog()" />
+      <input
+        id="searchInput"
+        class="input"
+        style="max-width: 260px;"
+        placeholder="Cari produk..."
+        oninput="renderCatalog()"
+      />
     </div>
 
-    <div id="catFilters" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+    <div id="catFilters" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
     <div id="catalogGrid" class="catalog-grid"></div>
   </main>
 
@@ -41,11 +53,21 @@
     let activeCat = 'Semua';
     const categories = ['Semua', 'Atasan', 'Bawahan', 'Outer', 'Aksesoris'];
 
+    function updateCartBadge() {
+      const cart = db.customerCart || [];
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('navCartCount').textContent = totalQty;
+    }
+
     function renderCatalog() {
+      updateCartBadge();
       const q = document.getElementById('searchInput').value.toLowerCase();
 
       document.getElementById('catFilters').innerHTML = categories.map(c => `
-        <button class="btn btn-sm ${activeCat === c ? 'btn-primary' : 'btn-outline'}" onclick="activeCat='${c}'; renderCatalog();">
+        <button
+          class="btn btn-sm ${activeCat === c ? 'btn-primary' : 'btn-outline'}"
+          onclick="activeCat='${c}'; renderCatalog();"
+        >
           ${c}
         </button>
       `).join('');
@@ -56,15 +78,23 @@
       );
 
       document.getElementById('catalogGrid').innerHTML = filtered.map(p => `
-        <a href="07-pelanggan-detail.html?id=${p.id}" class="prod-card" onclick="selectProd(${p.id})">
+        <a
+          href="07-pelanggan-detail.html?id=${p.id}"
+          class="prod-card"
+          onclick="selectProd(${p.id})"
+        >
           <div class="prod-thumb">
-            <img src="${p.image || ''}" alt="${p.name}" onerror="this.src='https://placehold.co/600x400?text=Foto+Produk'" />
+            <img
+              src="${p.image}"
+              alt="${p.name}"
+              onerror="this.src='https://placehold.co/600x400/e2e8f0/475569?text=Foto+Produk'"
+            />
           </div>
           <div class="prod-body">
-            <div class="page-sub" style="font-size:11px;">${p.category}</div>
-            <div style="font-weight:600; font-size:14px; margin:2px 0;">${p.name}</div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-              <strong style="color:var(--primary);">${rp(p.price)}</strong>
+            <div class="page-sub" style="font-size: 11px;">${p.category}</div>
+            <div style="font-weight: 600; font-size: 14px; margin: 2px 0;">${p.name}</div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+              <strong style="color: var(--primary);">${rp(p.price)}</strong>
               <span class="badge ${p.onlineStock > 0 ? 'badge-success' : 'badge-danger'}">
                 Stok: ${p.onlineStock}
               </span>
