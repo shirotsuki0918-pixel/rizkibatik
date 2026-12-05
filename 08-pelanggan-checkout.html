@@ -3,102 +3,248 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>8. Pelanggan: Pesan dan Bayar — StokSync Store</title>
+  <title>8. Pelanggan: Keranjang & Checkout — StokSync Store</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="top-navbar">
-    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding:0"><div class="logo-box">S</div> StokSync Store</a>
+    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding: 0;">
+      <div class="logo-box">S</div>
+      StokSync Store
+    </a>
     <div class="top-nav-links">
       <a href="06-pelanggan-katalog.html" class="btn btn-sm btn-outline">Katalog</a>
-      <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-primary">Checkout</a>
-      <a href="09-pelanggan-status.html" class="btn btn-sm btn-outline">Lacak Pesanan</a>
-      <a href="01-login.html" class="btn btn-sm btn-outline">Login Staf</a>
+      <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-primary">
+        Keranjang (<span id="navCartCount">0</span>)
+      </a>
+      <a href="09-pelanggan-status.html" class="btn btn-sm btn-outline">Profil</a>
+      <button
+        class="btn btn-sm btn-outline"
+        style="color: var(--danger-text); border-color: #fecaca;"
+        onclick="openLogoutModal()"
+      >
+        Logout
+      </button>
     </div>
   </header>
 
-  <main class="main-area">
-    <div class="page-title">Pesan dan Bayar</div>
-    <div class="grid-2-1">
-      <div class="card">
-        <div class="card-title">Ringkasan Pesanan & Alamat Pengiriman</div>
-        <table>
-          <thead><tr><th>Produk</th><th>Varian</th><th>Qty</th><th>Subtotal</th></tr></thead>
-          <tbody>
-            <tr>
-              <td><strong id="chkName">-</strong></td>
-              <td id="chkVar">M/Hitam</td>
-              <td>1</td>
-              <td><strong id="chkSub">Rp 0</strong></td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div style="margin-top:16px;">
-          <div class="form-group">
-            <label class="form-label">Nama Lengkap Penerima</label>
-            <input id="custName" class="input" value="Andi Wijaya" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Nomor WhatsApp</label>
-            <input id="custPhone" class="input" value="0812-9988-7766" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Alamat Lengkap</label>
-            <textarea id="custAddress" class="textarea" rows="2">Jl. Sudirman No. 45, Tasikmalaya</textarea>
-          </div>
-        </div>
+  <main class="main-area" style="padding-bottom: 90px;">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Keranjang Belanja</div>
+        <div class="page-sub">Periksa item belanjaan, alamat pengiriman, dan metode pembayaran</div>
       </div>
+      <a href="06-pelanggan-katalog.html" class="btn btn-outline btn-sm">+ Tambah Produk Lain</a>
+    </div>
 
-      <div class="card">
-        <div class="card-title">Metode Pembayaran</div>
-        <div class="form-group">
-          <select id="payMethod" class="select">
-            <option value="COD">COD (Bayar di Tempat saat Kurir Tiba)</option>
-            <option value="Transfer Bank">Transfer Bank / QRIS</option>
-          </select>
-        </div>
-        <div style="display:flex; justify-content:space-between; margin:14px 0; font-size:15px;">
-          <span>Total Bayar:</span>
-          <strong id="chkTotal">Rp 0</strong>
-        </div>
-        <button class="btn btn-primary btn-block" onclick="submitOrder()">Konfirmasi Pesanan</button>
+    <!-- Daftar Item Keranjang -->
+    <div class="card">
+      <div class="card-title">Daftar Produk di Keranjang</div>
+      <div id="cartItemsContainer"></div>
+    </div>
+
+    <!-- Form Alamat & Metode Pembayaran -->
+    <div class="card">
+      <div class="card-title">Alamat Pengiriman & Pembayaran</div>
+      <div class="form-group">
+        <label class="form-label">Nama Lengkap Penerima</label>
+        <input id="custName" class="input" value="Andi Wijaya" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nomor WhatsApp</label>
+        <input id="custPhone" class="input" value="0812-9988-7766" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Alamat Lengkap</label>
+        <textarea id="custAddress" class="textarea" rows="2">Jl. Sudirman No. 45, Tasikmalaya</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Metode Pembayaran</label>
+        <select id="payMethod" class="select">
+          <option value="QRIS">QRIS (Scan Barcode Instan)</option>
+          <option value="COD">COD (Bayar di Tempat saat Kurir Tiba)</option>
+        </select>
       </div>
     </div>
+
+    <!-- Sticky Bottom Checkout Bar (Mengikuti Layar) -->
+    <div class="sticky-checkout-bar">
+      <div>
+        <div class="page-sub" style="font-size: 12px;">Total Pembayaran (<span id="stickyQty">0</span> produk)</div>
+        <div id="stickyTotal" style="font-size: 20px; font-weight: 700; color: var(--primary);">Rp 0</div>
+      </div>
+      <button id="checkoutBtn" class="btn btn-primary" style="padding: 12px 24px;" onclick="processCheckout()">
+        Checkout Sekarang
+      </button>
+    </div>
   </main>
+
+  <!-- Modal Pop-up Pembayaran QRIS -->
+  <div id="qrisModal" class="logout-modal-overlay">
+    <div class="logout-modal-box" style="max-width: 420px;">
+      <span class="badge badge-indigo">Pembayaran QRIS</span>
+      <h3 style="margin-top: 8px;">Scan Kode QRIS</h3>
+      <p style="margin-bottom: 8px;">
+        ID Pesanan: <strong id="qrisOrderId">ORD-0000</strong><br />
+        Total Bayar: <strong id="qrisAmount" style="color: var(--primary);">Rp 0</strong>
+      </p>
+
+      <div class="qris-box">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=STOKSYNC-RIZKIBATIK-QRIS-PAYMENT"
+          alt="Kode QRIS Pembayaran"
+        />
+        <span style="font-size: 11px; color: var(--text-muted);">
+          NMID: ID102699881122 • Rizki Batik Store
+        </span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px;">
+        <button class="btn btn-primary btn-block" onclick="confirmQrisPaid()">
+          Saya Sudah Bayar
+        </button>
+        <a href="06-pelanggan-katalog.html" class="btn btn-outline btn-block">
+          Kembali ke Katalog
+        </a>
+      </div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
   <script>
     const db = getDB();
-    const p = db.products.find(x => x.id === (db.selectedProductId || 1)) || db.products[0];
-    const variant = db.selectedVariant || 'M/Hitam';
+    if (!db.customerCart) db.customerCart = [];
+    let pendingOrderId = '';
 
-    document.getElementById('chkName').textContent = p.name;
-    document.getElementById('chkVar').textContent = variant;
-    document.getElementById('chkSub').textContent = rp(p.price);
-    document.getElementById('chkTotal').textContent = rp(p.price);
+    function renderCart() {
+      const container = document.getElementById('cartItemsContainer');
+      const totalQty = db.customerCart.reduce((sum, i) => sum + i.qty, 0);
+      const totalPrice = db.customerCart.reduce((sum, i) => sum + i.qty * i.price, 0);
 
-    function submitOrder() {
-      if (p.onlineStock <= 0) return alert('Maaf, stok online habis!');
-      p.onlineStock -= 1;
+      document.getElementById('navCartCount').textContent = totalQty;
+      document.getElementById('stickyQty').textContent = totalQty;
+      document.getElementById('stickyTotal').textContent = rp(totalPrice);
+      document.getElementById('checkoutBtn').disabled = db.customerCart.length === 0;
 
+      if (db.customerCart.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 28px 12px;">
+            <p class="page-sub" style="margin-bottom: 12px;">Keranjang belanja Anda masih kosong.</p>
+            <a href="06-pelanggan-katalog.html" class="btn btn-primary btn-sm">Belanja Sekarang</a>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = db.customerCart.map((item, idx) => `
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border);">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <img
+              src="${item.image}"
+              alt="${item.name}"
+              style="width: 56px; height: 56px; object-fit: cover; border-radius: 8px;"
+              onerror="this.src='https://placehold.co/100x100/e2e8f0/475569?text=Foto'"
+            />
+            <div>
+              <div style="font-weight: 600; font-size: 14px;">${item.name}</div>
+              <div class="page-sub" style="font-size: 12px;">Varian: ${item.variant} • ${rp(item.price)}</div>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button class="btn btn-outline btn-sm" onclick="changeQty(${idx}, -1)">-</button>
+            <strong style="min-width: 20px; text-align: center; font-size: 13px;">${item.qty}</strong>
+            <button class="btn btn-outline btn-sm" onclick="changeQty(${idx}, 1)">+</button>
+            <button class="btn btn-outline btn-sm" style="color: var(--danger-text);" onclick="removeCartItem(${idx})">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeQty(idx, delta) {
+      const item = db.customerCart[idx];
+      const prod = db.products.find(p => p.id === item.productId);
+      const maxStock = prod ? prod.onlineStock : 99;
+
+      item.qty += delta;
+      if (item.qty <= 0) {
+        db.customerCart.splice(idx, 1);
+      } else if (item.qty > maxStock) {
+        item.qty = maxStock;
+        alert('Sudah mencapai batas maksimal stok online!');
+      }
+      saveDB(db);
+      renderCart();
+    }
+
+    function removeCartItem(idx) {
+      db.customerCart.splice(idx, 1);
+      saveDB(db);
+      renderCart();
+    }
+
+    function processCheckout() {
+      if (db.customerCart.length === 0) return;
+
+      // Kurangi stok online untuk tiap produk yang dibeli
+      for (const item of db.customerCart) {
+        const prod = db.products.find(p => p.id === item.productId);
+        if (!prod || prod.onlineStock < item.qty) {
+          return alert(`Stok online untuk ${item.name} tidak mencukupi!`);
+        }
+        prod.onlineStock -= item.qty;
+      }
+
+      const method = document.getElementById('payMethod').value;
+      const totalPrice = db.customerCart.reduce((sum, i) => sum + i.qty * i.price, 0);
       const newId = 'ORD-' + (1025 + db.orders.length);
+
       db.orders.unshift({
         id: newId,
-        customer: document.getElementById('custName').value || 'Pelanggan Baru',
-        phone: document.getElementById('custPhone').value,
-        address: document.getElementById('custAddress').value,
-        method: document.getElementById('payMethod').value,
-        status: 'Menunggu Konfirmasi',
+        customer: document.getElementById('custName').value.trim() || 'Pelanggan',
+        phone: document.getElementById('custPhone').value.trim(),
+        address: document.getElementById('custAddress').value.trim(),
+        method,
+        status: method === 'QRIS' ? 'Belum Bayar' : 'Menunggu Konfirmasi',
         courier: 'J&T Express',
         resi: '-',
-        date: '30 Nov 2026',
-        items: [{ name: `${p.name} (${variant})`, qty: 1, price: p.price }]
+        date: '05 Des 2026',
+        items: db.customerCart.map(i => ({
+          name: `${i.name} (${i.variant})`,
+          qty: i.qty,
+          price: i.price
+        }))
       });
+
+      // Kosongkan keranjang setelah pesanan dibuat
+      db.customerCart = [];
       db.trackedOrderCode = newId;
       saveDB(db);
-      window.location.href = '09-pelanggan-status.html?id=' + newId;
+      renderCart();
+
+      if (method === 'QRIS') {
+        pendingOrderId = newId;
+        document.getElementById('qrisOrderId').textContent = newId;
+        document.getElementById('qrisAmount').textContent = rp(totalPrice);
+        document.getElementById('qrisModal').classList.add('show');
+      } else {
+        alert(`Pesanan COD ${newId} berhasil dibuat!`);
+        window.location.href = '09-pelanggan-status.html';
+      }
     }
+
+    function confirmQrisPaid() {
+      const order = db.orders.find(o => o.id === pendingOrderId);
+      if (order) {
+        order.status = 'Menunggu Konfirmasi';
+        saveDB(db);
+      }
+      document.getElementById('qrisModal').classList.remove('show');
+      alert('Pembayaran QRIS dikonfirmasi! Pesanan Anda diteruskan ke Admin.');
+      window.location.href = '09-pelanggan-status.html';
+    }
+
+    renderCart();
   </script>
 </body>
 </html>
