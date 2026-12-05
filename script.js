@@ -8,7 +8,7 @@ const DEFAULT_DATA = {
       price: 185000,
       storeStock: 24,
       onlineStock: 18,
-      image: 'img/produk-1.jpg'
+      image: 'img/produk-1.jpeg'
     },
     {
       id: 2,
@@ -18,7 +18,7 @@ const DEFAULT_DATA = {
       price: 220000,
       storeStock: 15,
       onlineStock: 12,
-      image: 'img/produk-2.jpg'
+      image: 'img/produk-2.jpeg'
     },
     {
       id: 3,
@@ -28,7 +28,7 @@ const DEFAULT_DATA = {
       price: 310000,
       storeStock: 6,
       onlineStock: 4,
-      image: 'img/produk-3.jpg'
+      image: 'img/produk-3.jpeg'
     },
     {
       id: 4,
@@ -38,7 +38,7 @@ const DEFAULT_DATA = {
       price: 95000,
       storeStock: 40,
       onlineStock: 35,
-      image: 'img/produk-4.jpg'
+      image: 'img/produk-4.jpeg'
     },
     {
       id: 5,
@@ -48,7 +48,7 @@ const DEFAULT_DATA = {
       price: 145000,
       storeStock: 9,
       onlineStock: 3,
-      image: 'img/produk-5.jpg'
+      image: 'img/produk-5.jpeg'
     },
     {
       id: 6,
@@ -58,7 +58,7 @@ const DEFAULT_DATA = {
       price: 75000,
       storeStock: 19,
       onlineStock: 14,
-      image: 'img/produk-6.jpg'
+      image: 'img/produk-6.jpeg'
     }
   ],
 
