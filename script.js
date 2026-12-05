@@ -3,8 +3,8 @@ const DEFAULT_DATA = {
     {
       id: 1,
       sku: 'PRD-001',
-      name: 'Kemeja Batik Parang Klasik',
-      category: 'Atasan',
+      name: 'Kemeja Batik Cap Tasik',
+      category: 'Kemeja',
       price: 185000,
       storeStock: 24,
       onlineStock: 18,
@@ -13,8 +13,8 @@ const DEFAULT_DATA = {
     {
       id: 2,
       sku: 'PRD-002',
-      name: 'Celana Chino Slim Fit',
-      category: 'Bawahan',
+      name: 'Kemeja Batik Cap Garut',
+      category: 'Kemeja',
       price: 220000,
       storeStock: 15,
       onlineStock: 12,
@@ -33,8 +33,8 @@ const DEFAULT_DATA = {
     {
       id: 4,
       sku: 'PRD-004',
-      name: 'Kaos Polos Heavyweight',
-      category: 'Atasan',
+      name: 'Outer Batik Garut',
+      category: 'Outer',
       price: 95000,
       storeStock: 40,
       onlineStock: 35,
@@ -43,7 +43,7 @@ const DEFAULT_DATA = {
     {
       id: 5,
       sku: 'PRD-005',
-      name: 'Tas Selempang Motif Etnik',
+      name: 'Batik Ciamis',
       category: 'Aksesoris',
       price: 145000,
       storeStock: 9,
@@ -53,7 +53,7 @@ const DEFAULT_DATA = {
     {
       id: 6,
       sku: 'PRD-006',
-      name: 'Syal Batik Sutra Halus',
+      name: 'Batik Garut',
       category: 'Aksesoris',
       price: 75000,
       storeStock: 19,
