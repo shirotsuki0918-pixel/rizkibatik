@@ -110,14 +110,7 @@ a {
   margin: 0 auto;
 }
 
-/* Gambar Produk */
-.prod-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
+/* Detail Gambar Produk */
 .detail-img-box {
   background: #e2e8f0;
   border-radius: 14px;
@@ -484,7 +477,7 @@ tr.selected td {
   background: #fff;
 }
 
-/* Catalog & Utility */
+/* Catalog & Product Cards */
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -497,7 +490,8 @@ tr.selected td {
   border-radius: 12px;
   overflow: hidden;
   transition: 0.15s;
-  display: block;
+  display: flex;
+  flex-direction: column;
 }
 
 .prod-card:hover {
@@ -506,15 +500,23 @@ tr.selected td {
 }
 
 .prod-thumb {
-  height: 140px;
+  width: 100%;
+  height: 190px;
   background: #e2e8f0;
-  display: grid;
-  place-items: center;
-  font-size: 40px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.prod-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .prod-body {
-  padding: 12px;
+  padding: 14px;
+  background: #fff;
 }
 
 .alert-note {
@@ -531,17 +533,6 @@ tr.selected td {
   max-width: 440px;
   margin: 40px auto;
   width: 100%;
-}
-
-@media (max-width: 900px) {
-  .shell,
-  .login-split,
-  .grid-2-1,
-  .grid-1-2,
-  .grid-4,
-  .catalog-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Sticky Bottom Checkout Bar */
@@ -637,4 +628,15 @@ tr.selected td {
   color: var(--primary);
   border-bottom-color: var(--primary);
   background: var(--primary-light);
+}
+
+@media (max-width: 900px) {
+  .shell,
+  .login-split,
+  .grid-2-1,
+  .grid-1-2,
+  .grid-4,
+  .catalog-grid {
+    grid-template-columns: 1fr;
+  }
 }
