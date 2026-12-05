@@ -10,7 +10,10 @@
   <div class="shell">
     <aside class="sidebar">
       <div>
-        <div class="app-logo"><div class="logo-box">S</div> StokSync</div>
+        <div class="app-logo">
+          <div class="logo-box">S</div>
+          <span>StokSync</span>
+        </div>
         <nav class="nav-list">
           <a href="02-pemilik-dashboard.html" class="nav-item">📊 Dashboard</a>
           <a href="03-pemilik-stok.html" class="nav-item">🔄 Stok & Sinkronisasi</a>
@@ -20,14 +23,24 @@
           <a href="14-pemilik-akun.html" class="nav-item">👥 Kelola Akun</a>
         </nav>
       </div>
-      <a href="01-login.html" class="nav-item">🚪 Keluar</a>
+      <button class="nav-item" style="border:none; background:none; width:100%; cursor:pointer;" onclick="openLogoutModal()">
+        🚪 Keluar
+      </button>
     </aside>
 
     <main class="main-area">
+      <!-- Topbar dengan tombol Logout di pojok kanan atas -->
+      <div class="admin-topbar">
+        <span class="page-sub">Panel Pemilik Toko</span>
+        <button class="btn btn-sm btn-outline" style="color:var(--danger-text); border-color:#fecaca;" onclick="openLogoutModal()">
+          Logout
+        </button>
+      </div>
+
       <div class="page-header">
         <div>
           <div class="page-title">Kelola Produk</div>
-          <div class="page-sub">Tambah atau perbarui master produk toko dan online</div>
+          <div class="page-sub">Tambah produk baru beserta foto untuk katalog online & kasir</div>
         </div>
       </div>
 
@@ -35,23 +48,62 @@
         <div class="card">
           <div class="card-title">Master Data Produk</div>
           <table>
-            <thead><tr><th>SKU</th><th>Nama Produk</th><th>Kategori</th><th>Harga</th><th>Stok Total</th></tr></thead>
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>SKU</th>
+                <th>Nama Produk</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Stok Total</th>
+              </tr>
+            </thead>
             <tbody id="prodTableBody"></tbody>
           </table>
         </div>
 
         <div class="card">
           <div class="card-title">Tambah Produk Baru</div>
-          <div class="form-group"><label class="form-label">Nama Produk</label><input id="pName" class="input" placeholder="Mis. Sweater Rajut" /></div>
+
+          <div class="form-group">
+            <label class="form-label">Upload Foto Produk</label>
+            <input id="pFile" type="file" accept="image/*" class="input" onchange="previewImage(event)" />
+            <div id="imgPreviewBox" style="margin-top:8px; display:none;">
+              <img id="imgPreview" src="" alt="Preview" style="width:100%; height:140px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Nama Produk</label>
+            <input id="pName" class="input" placeholder="Mis. Kemeja Batik Mega Mendung" />
+          </div>
+
           <div class="form-group">
             <label class="form-label">Kategori</label>
-            <select id="pCat" class="select"><option>Atasan</option><option>Bawahan</option><option>Outer</option><option>Aksesoris</option></select>
+            <select id="pCat" class="select">
+              <option>Atasan</option>
+              <option>Bawahan</option>
+              <option>Outer</option>
+              <option>Aksesoris</option>
+            </select>
           </div>
-          <div class="form-group"><label class="form-label">Harga Jual (Rp)</label><input id="pPrice" type="number" class="input" value="150000" /></div>
+
+          <div class="form-group">
+            <label class="form-label">Harga Jual (Rp)</label>
+            <input id="pPrice" type="number" class="input" value="150000" />
+          </div>
+
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div class="form-group"><label class="form-label">Stok Toko</label><input id="pStore" type="number" class="input" value="10" /></div>
-            <div class="form-group"><label class="form-label">Stok Online</label><input id="pOnline" type="number" class="input" value="10" /></div>
+            <div class="form-group">
+              <label class="form-label">Stok Toko</label>
+              <input id="pStore" type="number" class="input" value="10" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Stok Online</label>
+              <input id="pOnline" type="number" class="input" value="10" />
+            </div>
           </div>
+
           <button class="btn btn-primary btn-block" onclick="saveProduct()">Simpan Produk</button>
         </div>
       </div>
@@ -61,12 +113,30 @@
   <script src="script.js"></script>
   <script>
     const db = getDB();
+    let uploadedImageData = '';
+
+    function previewImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        uploadedImageData = e.target.result;
+        document.getElementById('imgPreview').src = uploadedImageData;
+        document.getElementById('imgPreviewBox').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
 
     function renderProducts() {
       document.getElementById('prodTableBody').innerHTML = db.products.map(p => `
         <tr>
+          <td>
+            <img src="${p.image || ''}" onerror="this.src='https://placehold.co/80x80?text=Foto'"
+                 style="width:44px; height:44px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+          </td>
           <td>${p.sku}</td>
-          <td><strong>${p.emoji} ${p.name}</strong></td>
+          <td><strong>${p.name}</strong></td>
           <td>${p.category}</td>
           <td>${rp(p.price)}</td>
           <td>${p.storeStock + p.onlineStock} pcs</td>
@@ -76,22 +146,29 @@
 
     function saveProduct() {
       const name = document.getElementById('pName').value.trim();
-      if (!name) return alert('Isi nama produk terlebih dahulu!');
+      if (!name) {
+        alert('Isi nama produk terlebih dahulu!');
+        return;
+      }
 
       db.products.push({
         id: Date.now(),
         sku: 'PRD-00' + (db.products.length + 1),
-        name,
+        name: name,
         category: document.getElementById('pCat').value,
         price: Number(document.getElementById('pPrice').value) || 100000,
         storeStock: Number(document.getElementById('pStore').value) || 0,
         onlineStock: Number(document.getElementById('pOnline').value) || 0,
-        emoji: '🛍️'
+        image: uploadedImageData || 'img/batik-1.jpg'
       });
+
       saveDB(db);
       document.getElementById('pName').value = '';
+      document.getElementById('pFile').value = '';
+      document.getElementById('imgPreviewBox').style.display = 'none';
+      uploadedImageData = '';
       renderProducts();
-      alert('Produk berhasil ditambahkan dan muncul di Katalog & Kasir!');
+      alert('Produk & foto berhasil disimpan! Otomatis muncul di Katalog Pembeli.');
     }
 
     renderProducts();
