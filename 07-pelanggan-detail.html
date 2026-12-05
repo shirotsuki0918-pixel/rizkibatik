@@ -8,15 +8,21 @@
 </head>
 <body>
   <header class="top-navbar">
-    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding:0">
+    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding: 0;">
       <div class="logo-box">S</div>
-      <span>StokSync Store</span>
+      StokSync Store
     </a>
     <div class="top-nav-links">
       <a href="06-pelanggan-katalog.html" class="btn btn-sm btn-outline">Katalog</a>
-      <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-outline">Checkout</a>
-      <a href="09-pelanggan-status.html" class="btn btn-sm btn-outline">Lacak Pesanan</a>
-      <button class="btn btn-sm btn-outline" style="color:var(--danger-text); border-color:#fecaca;" onclick="openLogoutModal()">
+      <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-outline">
+        Keranjang (<span id="navCartCount">0</span>)
+      </a>
+      <a href="09-pelanggan-status.html" class="btn btn-sm btn-outline">Profil</a>
+      <button
+        class="btn btn-sm btn-outline"
+        style="color: var(--danger-text); border-color: #fecaca;"
+        onclick="openLogoutModal()"
+      >
         Logout
       </button>
     </div>
@@ -27,33 +33,50 @@
       <a href="06-pelanggan-katalog.html" class="btn btn-outline btn-sm">← Kembali ke Katalog</a>
     </div>
 
-    <div class="card" style="display:grid; grid-template-columns:1fr 1.2fr; gap:28px; align-items:center;">
+    <div class="card" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 28px; align-items: center;">
       <div class="detail-img-box">
-        <img id="prodImg" src="" alt="Foto Produk" onerror="this.src='https://placehold.co/600x400?text=Foto+Produk'" />
+        <img
+          id="prodImg"
+          src=""
+          alt="Foto Produk"
+          onerror="this.src='https://placehold.co/600x400/e2e8f0/475569?text=Foto+Produk'"
+        />
       </div>
 
       <div>
         <span id="prodMeta" class="badge badge-indigo">Kategori</span>
-        <h2 id="prodTitle" style="font-size:24px; margin:8px 0;">Nama Produk</h2>
-        <div id="prodPrice" style="font-size:22px; font-weight:700; color:var(--primary); margin-bottom:14px;">Rp 0</div>
+        <h2 id="prodTitle" style="font-size: 24px; margin: 8px 0;">Nama Produk</h2>
+        <div id="prodPrice" style="font-size: 22px; font-weight: 700; color: var(--primary); margin-bottom: 14px;">
+          Rp 0
+        </div>
 
         <div class="form-group">
           <label class="form-label">Pilih Ukuran</label>
-          <div id="sizeBtns" style="display:flex; gap:8px;"></div>
+          <div id="sizeBtns" style="display: flex; gap: 8px;"></div>
         </div>
 
         <div class="form-group">
           <label class="form-label">Pilih Warna</label>
-          <div id="colorBtns" style="display:flex; gap:8px;"></div>
+          <div id="colorBtns" style="display: flex; gap: 8px;"></div>
+        </div>
+
+        <div class="form-group" style="max-width: 140px;">
+          <label class="form-label">Jumlah Beli</label>
+          <input id="qtyInput" type="number" class="input" value="1" min="1" />
         </div>
 
         <div class="alert-note">
-          Tersedia <strong id="prodStock">0 pcs</strong> untuk pengiriman online (COD & Transfer).
+          Tersedia <strong id="prodStock">0 pcs</strong> untuk pengiriman online (COD & QRIS).
         </div>
 
-        <div style="display:flex; gap:10px; margin-top:16px;">
-          <button class="btn btn-primary" onclick="proceedCheckout()">Pesan Sekarang</button>
-          <a href="06-pelanggan-katalog.html" class="btn btn-outline">Lihat Produk Lain</a>
+        <!-- 2 Pilihan Tombol Beli -->
+        <div style="display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap;">
+          <button class="btn btn-outline" style="flex: 1;" onclick="addToCart(false)">
+            + Masukkan Keranjang
+          </button>
+          <button class="btn btn-primary" style="flex: 1;" onclick="addToCart(true)">
+            Beli Langsung
+          </button>
         </div>
       </div>
     </div>
@@ -62,6 +85,8 @@
   <script src="script.js"></script>
   <script>
     const db = getDB();
+    if (!db.customerCart) db.customerCart = [];
+
     const params = new URLSearchParams(window.location.search);
     const id = Number(params.get('id')) || db.selectedProductId || 1;
     const p = db.products.find(x => x.id === id) || db.products[0];
@@ -69,33 +94,71 @@
     let selectedSize = 'M';
     let selectedColor = 'Hitam';
 
-    document.getElementById('prodImg').src = p.image || '';
+    document.getElementById('prodImg').src = p.image;
     document.getElementById('prodMeta').textContent = `${p.category} • ${p.sku}`;
     document.getElementById('prodTitle').textContent = p.name;
     document.getElementById('prodPrice').textContent = rp(p.price);
     document.getElementById('prodStock').textContent = p.onlineStock + ' pcs';
+    document.getElementById('qtyInput').max = p.onlineStock;
+
+    function updateCartBadge() {
+      const totalQty = db.customerCart.reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('navCartCount').textContent = totalQty;
+    }
 
     function renderVariants() {
       document.getElementById('sizeBtns').innerHTML = ['S', 'M', 'L', 'XL'].map(sz => `
-        <button class="btn btn-sm ${selectedSize === sz ? 'btn-primary' : 'btn-outline'}" onclick="selectedSize='${sz}'; renderVariants();">
+        <button
+          class="btn btn-sm ${selectedSize === sz ? 'btn-primary' : 'btn-outline'}"
+          onclick="selectedSize='${sz}'; renderVariants();"
+        >
           ${sz}
         </button>
       `).join('');
 
       document.getElementById('colorBtns').innerHTML = ['Hitam', 'Navy', 'Olive'].map(col => `
-        <button class="btn btn-sm ${selectedColor === col ? 'btn-primary' : 'btn-outline'}" onclick="selectedColor='${col}'; renderVariants();">
+        <button
+          class="btn btn-sm ${selectedColor === col ? 'btn-primary' : 'btn-outline'}"
+          onclick="selectedColor='${col}'; renderVariants();"
+        >
           ${col}
         </button>
       `).join('');
     }
 
-    function proceedCheckout() {
-      db.selectedProductId = p.id;
-      db.selectedVariant = `${selectedSize}/${selectedColor}`;
+    function addToCart(isDirectBuy) {
+      const qty = Math.max(1, Number(document.getElementById('qtyInput').value) || 1);
+      if (qty > p.onlineStock) {
+        return alert('Jumlah melebihi stok online yang tersedia!');
+      }
+
+      const variant = `${selectedSize}/${selectedColor}`;
+      const existing = db.customerCart.find(item => item.productId === p.id && item.variant === variant);
+
+      if (existing) {
+        existing.qty = Math.min(p.onlineStock, existing.qty + qty);
+      } else {
+        db.customerCart.push({
+          productId: p.id,
+          name: p.name,
+          image: p.image,
+          variant,
+          qty,
+          price: p.price
+        });
+      }
+
       saveDB(db);
-      window.location.href = '08-pelanggan-checkout.html';
+      updateCartBadge();
+
+      if (isDirectBuy) {
+        window.location.href = '08-pelanggan-checkout.html';
+      } else {
+        alert(`${p.name} (${variant}) berhasil ditambahkan ke keranjang!`);
+      }
     }
 
+    updateCartBadge();
     renderVariants();
   </script>
 </body>
