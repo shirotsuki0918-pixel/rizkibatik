@@ -8,20 +8,30 @@
 </head>
 <body>
   <header class="top-navbar">
-    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding:0"><div class="logo-box">S</div> StokSync Store</a>
+    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding:0">
+      <div class="logo-box">S</div>
+      <span>StokSync Store</span>
+    </a>
     <div class="top-nav-links">
       <a href="06-pelanggan-katalog.html" class="btn btn-sm btn-outline">Katalog</a>
       <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-outline">Checkout</a>
       <a href="09-pelanggan-status.html" class="btn btn-sm btn-outline">Lacak Pesanan</a>
-      <a href="01-login.html" class="btn btn-sm btn-outline">Login Staf</a>
+      <button class="btn btn-sm btn-outline" style="color:var(--danger-text); border-color:#fecaca;" onclick="openLogoutModal()">
+        Logout
+      </button>
     </div>
   </header>
 
   <main class="main-area">
-    <div><a href="06-pelanggan-katalog.html" class="btn btn-outline btn-sm">← Kembali ke Katalog</a></div>
+    <div>
+      <a href="06-pelanggan-katalog.html" class="btn btn-outline btn-sm">← Kembali ke Katalog</a>
+    </div>
 
     <div class="card" style="display:grid; grid-template-columns:1fr 1.2fr; gap:28px; align-items:center;">
-      <div id="prodEmoji" style="background:#e2e8f0; border-radius:14px; height:300px; display:grid; place-items:center; font-size:90px;">👔</div>
+      <div class="detail-img-box">
+        <img id="prodImg" src="" alt="Foto Produk" onerror="this.src='https://placehold.co/600x400?text=Foto+Produk'" />
+      </div>
+
       <div>
         <span id="prodMeta" class="badge badge-indigo">Kategori</span>
         <h2 id="prodTitle" style="font-size:24px; margin:8px 0;">Nama Produk</h2>
@@ -37,7 +47,9 @@
           <div id="colorBtns" style="display:flex; gap:8px;"></div>
         </div>
 
-        <div class="alert-note">Tersedia <strong id="prodStock">0 pcs</strong> untuk pengiriman online (COD & Transfer).</div>
+        <div class="alert-note">
+          Tersedia <strong id="prodStock">0 pcs</strong> untuk pengiriman online (COD & Transfer).
+        </div>
 
         <div style="display:flex; gap:10px; margin-top:16px;">
           <button class="btn btn-primary" onclick="proceedCheckout()">Pesan Sekarang</button>
@@ -57,7 +69,7 @@
     let selectedSize = 'M';
     let selectedColor = 'Hitam';
 
-    document.getElementById('prodEmoji').textContent = p.emoji;
+    document.getElementById('prodImg').src = p.image || '';
     document.getElementById('prodMeta').textContent = `${p.category} • ${p.sku}`;
     document.getElementById('prodTitle').textContent = p.name;
     document.getElementById('prodPrice').textContent = rp(p.price);
@@ -65,10 +77,15 @@
 
     function renderVariants() {
       document.getElementById('sizeBtns').innerHTML = ['S', 'M', 'L', 'XL'].map(sz => `
-        <button class="btn btn-sm ${selectedSize === sz ? 'btn-primary' : 'btn-outline'}" onclick="selectedSize='${sz}'; renderVariants();">${sz}</button>
+        <button class="btn btn-sm ${selectedSize === sz ? 'btn-primary' : 'btn-outline'}" onclick="selectedSize='${sz}'; renderVariants();">
+          ${sz}
+        </button>
       `).join('');
+
       document.getElementById('colorBtns').innerHTML = ['Hitam', 'Navy', 'Olive'].map(col => `
-        <button class="btn btn-sm ${selectedColor === col ? 'btn-primary' : 'btn-outline'}" onclick="selectedColor='${col}'; renderVariants();">${col}</button>
+        <button class="btn btn-sm ${selectedColor === col ? 'btn-primary' : 'btn-outline'}" onclick="selectedColor='${col}'; renderVariants();">
+          ${col}
+        </button>
       `).join('');
     }
 
