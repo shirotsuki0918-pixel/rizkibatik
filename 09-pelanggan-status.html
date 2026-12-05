@@ -3,67 +3,161 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>9. Pelanggan: Status Pesanan — StokSync Store</title>
+  <title>9. Pelanggan: Profil & Pesanan — StokSync Store</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="top-navbar">
-    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding:0"><div class="logo-box">S</div> StokSync Store</a>
+    <a href="06-pelanggan-katalog.html" class="app-logo" style="padding: 0;">
+      <div class="logo-box">S</div>
+      StokSync Store
+    </a>
     <div class="top-nav-links">
       <a href="06-pelanggan-katalog.html" class="btn btn-sm btn-outline">Katalog</a>
-      <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-outline">Checkout</a>
-      <a href="09-pelanggan-status.html" class="btn btn-sm btn-primary">Lacak Pesanan</a>
-      <a href="01-login.html" class="btn btn-sm btn-outline">Login Staf</a>
+      <a href="08-pelanggan-checkout.html" class="btn btn-sm btn-outline">
+        Keranjang (<span id="navCartCount">0</span>)
+      </a>
+      <a href="09-pelanggan-status.html" class="btn btn-sm btn-primary">Profil</a>
+      <button
+        class="btn btn-sm btn-outline"
+        style="color: var(--danger-text); border-color: #fecaca;"
+        onclick="openLogoutModal()"
+      >
+        Logout
+      </button>
     </div>
   </header>
 
   <main class="main-area">
-    <div class="card" style="max-width:720px; margin:0 auto; width:100%;">
-      <div class="card-title">Lacak Status Pesanan</div>
-      <div style="display:flex; gap:8px; margin-bottom:20px;">
-        <input id="trackInput" class="input" placeholder="Masukkan ID Pesanan (mis. ORD-1024)" />
-        <button class="btn btn-primary" onclick="trackOrder()">Lacak</button>
+    <!-- Header Profil Pelanggan ala Shopee -->
+    <div class="profile-banner">
+      <div style="display: flex; align-items: center; gap: 14px;">
+        <div class="profile-avatar" id="profInitial">P</div>
+        <div>
+          <div style="font-size: 18px; font-weight: 700;" id="profName">Pelanggan Rizki Batik</div>
+          <div style="font-size: 12px; opacity: 0.9;">Member Silver • Tasikmalaya, Jawa Barat</div>
+        </div>
       </div>
-
-      <div id="statusResult"></div>
+      <a href="06-pelanggan-katalog.html" class="btn btn-sm" style="background: #fff; color: var(--primary);">
+        Belanja Lagi
+      </a>
     </div>
+
+    <!-- Tab Status Pesanan ala Shopee -->
+    <div class="shopee-tabs" id="orderTabs"></div>
+
+    <!-- Daftar Kartu Pesanan -->
+    <div id="orderCardsContainer" style="display: flex; flex-direction: column; gap: 14px;"></div>
   </main>
+
+  <!-- Modal QRIS Ulang jika pesanan statusnya Belum Bayar -->
+  <div id="qrisPayModal" class="logout-modal-overlay">
+    <div class="logout-modal-box" style="max-width: 400px;">
+      <span class="badge badge-indigo">Selesaikan Pembayaran</span>
+      <h3 style="margin-top: 8px;">Scan QRIS</h3>
+      <p id="modalOrderInfo" style="margin-bottom: 8px;">ORD-0000</p>
+      <div class="qris-box">
+        <img
+          src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=STOKSYNC-RIZKIBATIK-QRIS-PAYMENT"
+          alt="QRIS"
+        />
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button class="btn btn-primary btn-block" onclick="markPaidFromProfile()">Konfirmasi Sudah Bayar</button>
+        <button class="btn btn-outline btn-block" onclick="document.getElementById('qrisPayModal').classList.remove('show')">Tutup</button>
+      </div>
+    </div>
+  </div>
 
   <script src="script.js"></script>
   <script>
     const db = getDB();
-    const params = new URLSearchParams(window.location.search);
-    document.getElementById('trackInput').value = params.get('id') || db.trackedOrderCode || db.orders[0].id;
+    const userName = localStorage.getItem('stoksync_current_user') || 'Pelanggan Rizki Batik';
+    document.getElementById('profName').textContent = userName;
+    document.getElementById('profInitial').textContent = userName.charAt(0).toUpperCase();
 
-    function trackOrder() {
-      const code = document.getElementById('trackInput').value.trim().toLowerCase();
-      const order = db.orders.find(o => o.id.toLowerCase() === code) || db.orders[0];
-      const steps = ['Menunggu Konfirmasi', 'Dikemas', 'Dikirim', 'Selesai'];
-      const activeIdx = steps.indexOf(order.status);
+    const cartQty = (db.customerCart || []).reduce((s, i) => s + i.qty, 0);
+    document.getElementById('navCartCount').textContent = cartQty;
 
-      document.getElementById('statusResult').innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:14px; border-bottom:1px solid var(--border);">
-          <div>
-            <div style="font-size:16px; font-weight:700;">${order.id} — ${order.customer}</div>
-            <div class="page-sub">Kurir: ${order.courier} • Resi: <strong>${order.resi}</strong></div>
+    const tabs = ['Semua', 'Belum Bayar', 'Menunggu Konfirmasi', 'Dikemas', 'Dikirim'];
+    let activeTab = 'Semua';
+    let selectedPayOrderId = '';
+
+    function renderProfileOrders() {
+      document.getElementById('orderTabs').innerHTML = tabs.map(t => `
+        <button
+          class="shopee-tab-btn ${activeTab === t ? 'active' : ''}"
+          onclick="activeTab='${t}'; renderProfileOrders();"
+        >
+          ${t}
+        </button>
+      `).join('');
+
+      const list = db.orders.filter(o => activeTab === 'Semua' || o.status === activeTab);
+      const container = document.getElementById('orderCardsContainer');
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="card" style="text-align: center; padding: 32px;">
+            <p class="page-sub" style="margin-bottom: 12px;">Belum ada pesanan pada tab "${activeTab}".</p>
+            <a href="06-pelanggan-katalog.html" class="btn btn-primary btn-sm">Mulai Belanja</a>
           </div>
-          ${badgeHtml(order.status)}
-        </div>
+        `;
+        return;
+      }
 
-        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:18px;">
-          ${steps.map((st, idx) => `
-            <div style="padding:10px; border-radius:8px; text-align:center; font-size:12px; font-weight:600;
-                        background:${idx <= activeIdx ? 'var(--primary-light)' : '#f1f5f9'};
-                        color:${idx <= activeIdx ? 'var(--primary)' : 'var(--text-muted)'};
-                        border:1px solid ${idx <= activeIdx ? 'var(--primary-soft)' : 'transparent'};">
-              ${idx + 1}. ${st}
+      container.innerHTML = list.map(o => {
+        const total = o.items.reduce((s, i) => s + i.qty * i.price, 0);
+        return `
+          <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 10px;">
+              <div>
+                <strong>${o.id}</strong>
+                <span class="page-sub" style="font-size: 12px;"> • ${o.date} • ${o.method}</span>
+              </div>
+              ${badgeHtml(o.status)}
             </div>
-          `).join('')}
-        </div>
-      `;
+
+            ${o.items.map(i => `
+              <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px;">
+                <span>${i.name} <strong>x${i.qty}</strong></span>
+                <span>${rp(i.qty * i.price)}</span>
+              </div>
+            `).join('')}
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);">
+              <div class="page-sub" style="font-size: 12px;">
+                Kurir: ${o.courier} • Resi: <strong>${o.resi}</strong>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div>Total: <strong style="color: var(--primary); font-size: 15px;">${rp(total)}</strong></div>
+                ${o.status === 'Belum Bayar' ? `
+                  <button class="btn btn-primary btn-sm" onclick="openQrisModal('${o.id}', ${total})">Bayar QRIS</button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    trackOrder();
+    function openQrisModal(orderId, total) {
+      selectedPayOrderId = orderId;
+      document.getElementById('modalOrderInfo').textContent = `${orderId} • Total ${rp(total)}`;
+      document.getElementById('qrisPayModal').classList.add('show');
+    }
+
+    function markPaidFromProfile() {
+      const o = db.orders.find(x => x.id === selectedPayOrderId);
+      if (o) {
+        o.status = 'Menunggu Konfirmasi';
+        saveDB(db);
+      }
+      document.getElementById('qrisPayModal').classList.remove('show');
+      renderProfileOrders();
+    }
+
+    renderProfileOrders();
   </script>
 </body>
 </html>
