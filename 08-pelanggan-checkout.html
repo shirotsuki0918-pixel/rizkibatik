@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>8. Pelanggan: Keranjang & Checkout — StokSync Store</title>
+  <title>Keranjang & Checkout — Rizki Batik</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="top-navbar">
     <a href="06-pelanggan-katalog.html" class="app-logo" style="padding: 0;">
-      <div class="logo-box">S</div>
-      StokSync Store
+      <div class="logo-box">RB</div>
+      Rizki Batik
     </a>
     <div class="top-nav-links">
       <a href="06-pelanggan-katalog.html" class="btn btn-sm btn-outline">Katalog</a>
@@ -48,7 +48,7 @@
       <div class="card-title">Alamat Pengiriman & Pembayaran</div>
       <div class="form-group">
         <label class="form-label">Nama Lengkap Penerima</label>
-        <input id="custName" class="input" value="Andi Wijaya" />
+        <input id="custName" class="input" value="Rama" />
       </div>
       <div class="form-group">
         <label class="form-label">Nomor WhatsApp</label>
@@ -67,7 +67,7 @@
       </div>
     </div>
 
-    <!-- Sticky Bottom Checkout Bar (Mengikuti Layar) -->
+    <!-- Sticky Bottom Checkout Bar -->
     <div class="sticky-checkout-bar">
       <div>
         <div class="page-sub" style="font-size: 12px;">Total Pembayaran (<span id="stickyQty">0</span> produk)</div>
@@ -91,11 +91,11 @@
 
       <div class="qris-box">
         <img
-          src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=STOKSYNC-RIZKIBATIK-QRIS-PAYMENT"
-          alt="Kode QRIS Pembayaran"
+          src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=RIZKI-BATIK-QRIS-PAYMENT"
+          alt="Kode QRIS Rizki Batik"
         />
         <span style="font-size: 11px; color: var(--text-muted);">
-          NMID: ID102699881122 • Rizki Batik Store
+          NMID: ID102699881122 • Rizki Batik
         </span>
       </div>
 
@@ -115,6 +115,15 @@
     const db = getDB();
     if (!db.customerCart) db.customerCart = [];
     let pendingOrderId = '';
+
+    // Auto-fill nama penerima dari sesi akun yang login
+    const rawUser = localStorage.getItem('rizkibatik_current_user');
+    if (rawUser) {
+      const currentUser = JSON.parse(rawUser);
+      if (currentUser.name) {
+        document.getElementById('custName').value = currentUser.name;
+      }
+    }
 
     function renderCart() {
       const container = document.getElementById('cartItemsContainer');
@@ -186,7 +195,6 @@
     function processCheckout() {
       if (db.customerCart.length === 0) return;
 
-      // Kurangi stok online untuk tiap produk yang dibeli
       for (const item of db.customerCart) {
         const prod = db.products.find(p => p.id === item.productId);
         if (!prod || prod.onlineStock < item.qty) {
@@ -201,7 +209,7 @@
 
       db.orders.unshift({
         id: newId,
-        customer: document.getElementById('custName').value.trim() || 'Pelanggan',
+        customer: document.getElementById('custName').value.trim() || 'Rama',
         phone: document.getElementById('custPhone').value.trim(),
         address: document.getElementById('custAddress').value.trim(),
         method,
@@ -216,7 +224,6 @@
         }))
       });
 
-      // Kosongkan keranjang setelah pesanan dibuat
       db.customerCart = [];
       db.trackedOrderCode = newId;
       saveDB(db);
