@@ -9,9 +9,14 @@
 <body>
   <div class="login-split">
     <div class="login-hero">
-      <div class="app-logo" style="padding:0"><div class="logo-box">RB</div> Rizki Batik</div>
-      <h1>Stok toko dan online,<br/>satu tampilan.</h1>
-      <p style="color:#4338ca; font-size:14px;">Pantau pergerakan stok fisik kasir dan pesanan pengiriman online secara real-time tanpa selisih.</p>
+      <div class="app-logo" style="padding:0">
+        <div class="logo-box">RB</div>
+        Rizki Batik
+      </div>
+      <h1>Stok toko dan online,<br />satu tampilan.</h1>
+      <p style="color:#4338ca; font-size:14px;">
+        Pantau pergerakan stok fisik kasir dan pesanan pengiriman online secara real-time tanpa selisih.
+      </p>
       <div class="hero-mockup">
         <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:600; color:#1e1b4b;">
           <span>Sinkronisasi Otomatis</span>
@@ -54,7 +59,10 @@
         <input type="password" id="passwordInput" class="input" placeholder="Masukkan kata sandi" />
       </div>
 
-      <div id="loginError" style="display:none; background:var(--danger-bg); color:var(--danger-text); padding:9px 12px; border-radius:8px; font-size:12px; font-weight:600; margin-bottom:12px;"></div>
+      <div
+        id="loginError"
+        style="display:none; background:var(--danger-bg); color:var(--danger-text); padding:9px 12px; border-radius:8px; font-size:12px; font-weight:600; margin-bottom:12px;"
+      ></div>
 
       <button class="btn btn-primary btn-block" onclick="handleLogin()">Masuk</button>
     </div>
@@ -63,8 +71,10 @@
   <script src="script.js"></script>
   <script>
     const db = getDB();
-    document.getElementById('heroStoreStock').textContent = db.products.reduce((a, b) => a + b.storeStock, 0) + ' pcs';
-    document.getElementById('heroOnlineStock').textContent = db.products.reduce((a, b) => a + b.onlineStock, 0) + ' pcs';
+    document.getElementById('heroStoreStock').textContent =
+      db.products.reduce((a, b) => a + b.storeStock, 0) + ' pcs';
+    document.getElementById('heroOnlineStock').textContent =
+      db.products.reduce((a, b) => a + b.onlineStock, 0) + ' pcs';
 
     function autoFillHint() {
       const role = document.getElementById('roleSelect').value;
@@ -73,8 +83,8 @@
       document.getElementById('loginError').style.display = 'none';
 
       if (role === 'pelanggan') {
-        userEl.placeholder = 'Bebas (mis. nama atau email pelanggan)';
-        passEl.placeholder = 'Bebas / opsional untuk pelanggan';
+        userEl.placeholder = 'Masukkan username pelanggan';
+        passEl.placeholder = 'Masukkan kata sandi';
       } else {
         userEl.placeholder = 'Masukkan username atau email';
         passEl.placeholder = 'Masukkan kata sandi';
@@ -87,44 +97,49 @@
       const pass = document.getElementById('passwordInput').value;
       const errBox = document.getElementById('loginError');
 
-      // Kredensial tetap untuk Pemilik, Admin, dan Kasir
-      const credentials = {
-        pemilik: { user: 'owner', pass: 'owned', redirect: '02-pemilik-dashboard.html' },
-        admin:   { user: 'admin', pass: 'addmin', redirect: '04-admin-pesanan.html' },
-        kasir:   { user: 'kasir', pass: 'kashier', redirect: '10-kasir-transaksi.html' }
+      const roleConfig = {
+        pemilik:   { label: 'Pemilik',      defaultUser: 'owner', defaultPass: 'owned',   displayName: 'Pemilik Rizki Batik', redirect: '02-pemilik-dashboard.html' },
+        admin:     { label: 'Admin Online', defaultUser: 'admin', defaultPass: 'addmin',  displayName: 'Admin Online',        redirect: '04-admin-pesanan.html' },
+        kasir:     { label: 'Kasir',        defaultUser: 'kasir', defaultPass: 'kashier', displayName: 'Kasir Toko',          redirect: '10-kasir-transaksi.html' },
+        pelanggan: { label: 'Pelanggan',    defaultUser: 'rama',  defaultPass: 'rrama',   displayName: 'Rama',                redirect: '06-pelanggan-katalog.html' }
       };
 
-      // Jika peran Pelanggan: bebas masuk dengan nama/email apa saja
-      if (role === 'pelanggan') {
-        localStorage.setItem('stoksync_current_user', user || 'Pelanggan');
-        window.location.href = '06-pelanggan-katalog.html';
-        return;
-      }
+      const target = roleConfig[role];
 
-      // Cek kredensial utama Pemilik / Admin / Kasir
-      const target = credentials[role];
-      if (user.toLowerCase() === target.user && pass === target.pass) {
-        localStorage.setItem('stoksync_current_user', user);
+      // 1. Cek kredensial utama untuk peran yang dipilih
+      if (user.toLowerCase() === target.defaultUser && pass === target.defaultPass) {
+        localStorage.setItem('rizkibatik_current_user', JSON.stringify({
+          name: target.displayName,
+          email: target.defaultUser,
+          role: target.label
+        }));
         window.location.href = target.redirect;
         return;
       }
 
-      // Cek juga jika ada akun staf tambahan yang dibuat di menu Kelola Akun (Layar 14)
-      const roleLabelMap = { pemilik: 'Pemilik', admin: 'Admin Online', kasir: 'Kasir' };
-      const customStaff = db.users.find(
-        u => u.email.toLowerCase() === user.toLowerCase() && u.role === roleLabelMap[role]
+      // 2. Cek akun tambahan dari database db.users (jika dibuat dari menu Kelola Akun)
+      const customAccount = db.users.find(
+        u => u.email.toLowerCase() === user.toLowerCase() && u.role === target.label
       );
-      if (customStaff && pass === target.pass) {
-        localStorage.setItem('stoksync_current_user', customStaff.name);
-        window.location.href = target.redirect;
-        return;
+
+      if (customAccount) {
+        const expectedPass = customAccount.pass || target.defaultPass;
+        if (customAccount.status !== 'Aktif') {
+          errBox.textContent = 'Akun ini sedang dinonaktifkan oleh Pemilik toko.';
+          errBox.style.display = 'block';
+          return;
+        }
+        if (pass === expectedPass) {
+          localStorage.setItem('rizkibatik_current_user', JSON.stringify(customAccount));
+          window.location.href = target.redirect;
+          return;
+        }
       }
 
       errBox.textContent = 'Username/email atau kata sandi salah untuk peran tersebut!';
       errBox.style.display = 'block';
     }
 
-    // Izinkan tekan Enter untuk login
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') handleLogin();
     });
