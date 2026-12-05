@@ -121,9 +121,10 @@ const DEFAULT_DATA = {
   ],
 
   users: [
-    { id: 1, name: 'Pemilik Rizki Batik', email: 'owner', role: 'Pemilik', status: 'Aktif' },
-    { id: 2, name: 'Admin Online', email: 'admin', role: 'Admin Online', status: 'Aktif' },
-    { id: 3, name: 'Kasir Toko', email: 'kasir', role: 'Kasir', status: 'Aktif' }
+    { id: 1, name: 'Pemilik Rizki Batik', email: 'owner', pass: 'owned', role: 'Pemilik', status: 'Aktif' },
+    { id: 2, name: 'Admin Online', email: 'admin', pass: 'addmin', role: 'Admin Online', status: 'Aktif' },
+    { id: 3, name: 'Kasir Toko', email: 'kasir', pass: 'kashier', role: 'Kasir', status: 'Aktif' },
+    { id: 4, name: 'Rama', email: 'rama', pass: 'rrama', role: 'Pelanggan', status: 'Aktif' }
   ],
 
   selectedProductId: 1,
@@ -133,9 +134,11 @@ const DEFAULT_DATA = {
 
 function getDB() {
   localStorage.removeItem('stoksync_db');
-  const raw = localStorage.getItem('rizkibatik_db_v3');
+  localStorage.removeItem('rizkibatik_db_v3');
+  localStorage.removeItem('rizkibatik_db_v4');
+  const raw = localStorage.getItem('rizkibatik_db_v5');
   if (!raw) {
-    localStorage.setItem('rizkibatik_db_v3', JSON.stringify(DEFAULT_DATA));
+    localStorage.setItem('rizkibatik_db_v5', JSON.stringify(DEFAULT_DATA));
     return JSON.parse(JSON.stringify(DEFAULT_DATA));
   }
   const parsed = JSON.parse(raw);
@@ -144,7 +147,7 @@ function getDB() {
 }
 
 function saveDB(db) {
-  localStorage.setItem('rizkibatik_db_v3', JSON.stringify(db));
+  localStorage.setItem('rizkibatik_db_v5', JSON.stringify(db));
 }
 
 const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
@@ -196,5 +199,31 @@ function closeLogoutModal() {
 
 function confirmLogout() {
   localStorage.removeItem('stoksync_current_user');
+  localStorage.removeItem('rizkibatik_current_user');
   window.location.href = '01-login.html';
 }
+
+// ==========================================
+// PEMBATASAN MENU SIDEBAR ADMIN VS PEMILIK
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  const rawUser = localStorage.getItem('rizkibatik_current_user');
+  if (!rawUser) return;
+
+  const user = JSON.parse(rawUser);
+  if (user.role === 'Admin Online') {
+    const ownerOnlyPages = [
+      '02-pemilik-dashboard.html',
+      '05-pemilik-laporan.html',
+      '13-pemilik-produk.html',
+      '14-pemilik-akun.html'
+    ];
+
+    document.querySelectorAll('.sidebar .nav-item').forEach(link => {
+      const href = link.getAttribute('href');
+      if (ownerOnlyPages.includes(href)) {
+        link.style.display = 'none';
+      }
+    });
+  }
+});
